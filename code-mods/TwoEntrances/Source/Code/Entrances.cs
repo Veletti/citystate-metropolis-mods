@@ -265,9 +265,7 @@ namespace TwoEntrances
                     }
                 }
             }
-            // Corner blocks do not always have a door: if that side has straight stretches, only those are offered.
-            List<Door> straight = doors.FindAll(door => lot.GetTileAt(door.x, door.z).shape[0] == (byte)Shape.I);
-            doors.RemoveAll(door => !straight.Contains(door) && straight.Exists(other => other.side == door.side));
+            // Until 1.0 only straight pieces were offered, because corners do not always have a door. Now the mod adds it.
             return doors;
         }
 
@@ -306,19 +304,13 @@ namespace TwoEntrances
             Vector3 edge = last.position + outward * 0.5f;
             position.y = lot.SurfaceHeight(position);
             edge.y = lot.SurfaceHeight(edge);
-            SplineComputer road = RoadBeside(edge, outward.normalized);
+            // Without a sidewalk on this side nobody can leave on foot. At a crossing there may be several streets: the nearest one that has it.
+            SplineComputer road = RoadBeside(edge, outward.normalized, candidate => HasSidewalk(candidate, edge, tile.position));
             if (road == null)
             {
                 return null;
             }
             float percent = Utils.GetSplinePercentAtPosition(road, edge);
-            // Without a sidewalk on this side there is no way out on foot.
-            bool left = Utils.IsLeftOfSpline(road, percent, tile.position);
-            TrafficNode sidewalk = RoadManager.GetTrafficNode(road.allRoadsIndex, left ? 19 : 0);
-            if (!sidewalk.exists || sidewalk.commute != 1)
-            {
-                return null;
-            }
             return new Door
             {
                 side = side,
@@ -332,14 +324,47 @@ namespace TwoEntrances
             };
         }
 
-        // The same search the game does in LotManager.LookForNewRoadAccess, but towards the chosen side.
-        internal static SplineComputer RoadBeside(Vector3 edge, Vector3 outward)
+        private static bool HasSidewalk(SplineComputer road, Vector3 edge, Vector3 building)
         {
-            if (!LotGrid.RoadAhead(edge, outward, out float gap))
+            bool left = Utils.IsLeftOfSpline(road, Utils.GetSplinePercentAtPosition(road, edge), building);
+            TrafficNode sidewalk = RoadManager.GetTrafficNode(road.allRoadsIndex, left ? 19 : 0);
+            return sidewalk.exists && sidewalk.commute == 1;
+        }
+
+        // Where the street starts. LotGrid.RoadAhead gives up if there is already "road" three metres inside, and for the game plazas
+        // and hedges count as road too (Raycaster.RoadAt): then it searches from the edge, and the caller checks it more closely.
+        private static bool Curb(Vector3 edge, Vector3 outward, out Vector3 curb, out bool sure)
+        {
+            sure = LotGrid.RoadAhead(edge, outward, out float gap);
+            if (!sure)
+            {
+                gap = 0.5f;
+                while (!Raycaster._.RoadAt(edge + outward * gap, out _))
+                {
+                    gap += 0.5f;
+                    if (gap > 2f * LotManager._.cellSize)
+                    {
+                        curb = edge;
+                        return false;
+                    }
+                }
+            }
+            curb = edge + outward * gap;
+            return true;
+        }
+
+        // The same search the game does in LotManager.LookForNewRoadAccess, but towards the chosen side.
+        internal static SplineComputer RoadBeside(Vector3 edge, Vector3 outward, Predicate<SplineComputer> accept = null)
+        {
+            if (!Curb(edge, outward, out Vector3 curb, out bool sure))
             {
                 return null;
             }
-            Vector3 curb = edge + outward * gap;
+            // On a slope, the street may be metres below or above the lot: search at its own height.
+            if (Raycaster._.RoadAt(curb + outward * 0.5f, out float height))
+            {
+                curb.y = height;
+            }
             roads.Clear();
             int count = Physics.OverlapSphereNonAlloc(curb, LotManager._.roadAccessDistance, hits, Raycaster._.roadsOnly);
             for (int i = 0; i < count; i++)
@@ -367,13 +392,15 @@ namespace TwoEntrances
                 {
                     continue;
                 }
-                Vector3 position = road.SnapToSpline(curb).position;
-                if (Vector3.Dot(position - curb, outward) < 0f)
+                Vector3 offset = road.SnapToSpline(curb).position - curb;
+                offset.y = 0f;
+                float ahead = Vector3.Dot(offset, outward);
+                float distance = offset.magnitude - road.roadData.halfSize;
+                if (ahead < 0f || (!sure && (ahead < 0.7f * offset.magnitude || distance > 2f * LotManager._.cellSize)))
                 {
                     continue;
                 }
-                float distance = Utils.Distance2D(curb, position) - road.roadData.halfSize;
-                if (distance < bestDistance)
+                if (distance < bestDistance && (accept == null || accept(road)))
                 {
                     bestDistance = distance;
                     best = road;

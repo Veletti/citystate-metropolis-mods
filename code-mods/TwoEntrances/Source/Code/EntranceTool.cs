@@ -137,6 +137,7 @@ namespace TwoEntrances
                 redrawing = null;
                 doors = Entrances.PossibleDoors(lot);
                 ramps = Ramps.Possible(lot);
+                TwoEntrancesMod.Instance?.Log("Building " + lot.data.lotIndex + ": " + doors.Count + " places for people, " + ramps.Count + " for the ramp");
             }
             Refresh();
         }

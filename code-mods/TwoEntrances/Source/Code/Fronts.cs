@@ -394,7 +394,7 @@ namespace TwoEntrances
         }
 
         // Does this building get the mod's door? By itself, if the author makes doors as separate parts and there is none on this side.
-        // If they are painted on the wall there is no way to know: there the player decides with the button.
+        // If they are painted on the wall there is no way to know: it goes on corners and ends, and the player adds or removes it with the button.
         public static bool Wanted(LotUnit lot, Entrance entrance)
         {
             if (portal < 0 || entrance.walkSide < 0)
@@ -415,7 +415,9 @@ namespace TwoEntrances
                 byte row = GroundFloorPatch.Original(lot, block);
                 if (!HasLooseDoors(set, row))
                 {
-                    return false;
+                    // Straight pieces have their door painted on; corners and ends do not always have one on the chosen side. The Eixample
+                    // blocks have a doorway on every piece (Shutters.cs).
+                    return block.shape != (byte)Shape.I && !Shutters.Has(set);
                 }
                 GameObject piece = set.GetSubSetOrNull(row, block.shape);
                 SGBlockExtras extras = piece == null ? null : piece.GetComponent<SGBlockExtras>();
