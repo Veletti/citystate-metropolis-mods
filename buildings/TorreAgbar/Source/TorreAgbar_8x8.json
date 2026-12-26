@@ -1,0 +1,22 @@
+{
+  "name": "TorreAgbar_8x8",
+  "category": "prop",
+  "values": [
+    {
+      "key": "mesh",
+      "value": "TorreAgbar.fbx"
+    },
+    {
+      "key": "far",
+      "value": "TorreAgbar_far.fbx"
+    },
+    {
+      "key": "size",
+      "value": "6"
+    },
+    {
+      "key": "placeable",
+      "value": "true"
+    }
+  ]
+}

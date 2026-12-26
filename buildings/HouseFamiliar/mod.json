@@ -1,0 +1,11 @@
+{
+    "id": "0c0eac8d07934b01af24dcb2a4e0f66e",
+    "title": "1. Family Houses",
+    "description": "Five family house styles for low, middle and high class: red brick townhouse, ochre brick townhouse, stone villa, village house and modern white house.\n\nHow to get them: zone residential with 1 floor. They appear mixed with the vanilla houses.",
+    "author": "Veletti",
+    "version": "1.0",
+    "workshopId": "",
+    "visibility": "private",
+    "dependencies": [],
+    "visibilityChanged": false
+}

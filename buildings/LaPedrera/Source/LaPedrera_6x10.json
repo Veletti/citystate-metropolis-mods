@@ -1,0 +1,22 @@
+{
+  "name": "LaPedrera_6x10",
+  "category": "prop",
+  "values": [
+    {
+      "key": "mesh",
+      "value": "LaPedrera.fbx"
+    },
+    {
+      "key": "far",
+      "value": "LaPedrera_far.fbx"
+    },
+    {
+      "key": "size",
+      "value": "6"
+    },
+    {
+      "key": "placeable",
+      "value": "true"
+    }
+  ]
+}

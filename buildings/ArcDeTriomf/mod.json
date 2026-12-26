@@ -1,0 +1,11 @@
+{
+    "id": "63ee9e1ede6f499690be9ba860386e0a",
+    "title": "6. Arc de Triomf, Barcelona",
+    "description": "The Arc de Triomf of Barcelona: the red-brick arch of the 1888 Universal Exposition, with its stone friezes, winged figures, coats of arms and crowned domes.\n\nIts domes light up at night.\n\nHow to place it:\n1. Open the park tool and choose the Blank layout.\n2. Draw an empty park of 5 x 3 cells (30 x 18 m) on fairly flat land. The tool shows points, not cells, so count 6 x 4 points.\n3. Open the prop tool and pick ArcDeTriomf_5x3. The size is in its name.\n4. Place it on the empty park. Hold Ctrl and turn the mouse wheel to rotate it until it lines up.\n\nIt is a decoration: it has no visitors, jobs or residents.\n\nIt is one very detailed prop (about 184,000 triangles, with a lighter model for longer distances).\n\nFan-made model, built from photos and drawings of the real building. Some hidden details are approximate.",
+    "author": "Veletti",
+    "version": "1.0",
+    "workshopId": "3863279311",
+    "visibility": "private",
+    "dependencies": [],
+    "visibilityChanged": false
+}

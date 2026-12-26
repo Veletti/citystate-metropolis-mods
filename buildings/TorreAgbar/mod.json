@@ -1,0 +1,11 @@
+{
+    "id": "23f4d7ed32064464b4e2d79de170af33",
+    "title": "5. Torre Agbar, Barcelona",
+    "description": "The Torre Agbar (Torre Glòries) of Barcelona, about 145 m tall: the bullet-shaped tower with its skin of red, blue and white panels and glass louvres, the curved entrance canopy, the water around its base and a small garden.\n\nMany of its panels light up at night, in red and white.\n\nHow to place it:\n1. Open the park tool and choose the Blank layout.\n2. Draw an empty park of 8 x 8 cells (48 x 48 m) on fairly flat land. The tool shows points, not cells, so count 9 x 9 points.\n3. Open the prop tool and pick TorreAgbar_8x8. The size is in its name.\n4. Place it on the empty park. Hold Ctrl and turn the mouse wheel to rotate it until it lines up.\n\nIt is a decoration: it has no visitors, jobs or residents.\n\nIt is one very detailed prop (about 82,000 triangles, with a lighter model for longer distances).\n\nFan-made model, built from photos and drawings of the real building. Some hidden details are approximate.",
+    "author": "Veletti",
+    "version": "1.0",
+    "workshopId": "3863275883",
+    "visibility": "private",
+    "dependencies": [],
+    "visibilityChanged": false
+}

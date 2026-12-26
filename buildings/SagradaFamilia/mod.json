@@ -1,0 +1,11 @@
+{
+    "id": "104eff355e1e448496f296181c59932e",
+    "title": "4. Sagrada Familia, Barcelona",
+    "description": "The Sagrada Familia of Barcelona at full scale, 172.5 m tall, shown as it is meant to look when finished: 18 towers, the Nativity, Passion and Glory facades, the cloister, the apse and the front stairs.\n\nMany of its windows light up at night.\n\nHow to place it:\n1. Open the park tool and choose the Blank layout.\n2. Draw an empty park of at least 20 x 16 cells (120 x 96 m) on fairly flat land. The tool shows points, not cells, so count 21 x 17 points.\n3. Open the prop tool and pick SagradaFamilia.\n4. Place it on the empty park. Hold Ctrl and turn the mouse wheel to rotate it until it lines up.\n\nIt is a decoration: it has no visitors, jobs or residents.\n\nIt is one very detailed prop (about 137,000 triangles, with a lighter model for longer distances), so one per city is recommended.\n\nFan-made model. The Glory facade is an interpretation, because the real one is not finished yet.",
+    "author": "Veletti",
+    "version": "1.0",
+    "workshopId": "3862681779",
+    "visibility": "private",
+    "dependencies": [],
+    "visibilityChanged": false
+}

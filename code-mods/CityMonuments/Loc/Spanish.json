@@ -1,0 +1,220 @@
+{
+ "entries": [
+  {
+   "key": "citymonuments.title",
+   "text": "Monumentos"
+  },
+  {
+   "key": "citymonuments.place",
+   "text": "Colocar"
+  },
+  {
+   "key": "citymonuments.see",
+   "text": "Ver"
+  },
+  {
+   "key": "citymonuments.none",
+   "text": "No hay monumentos instalados. Suscríbete a alguno en la Workshop, como La Pedrera o la Torre Agbar."
+  },
+  {
+   "key": "citymonuments.summary",
+   "text": "Visitantes ahora mismo: {0}. Visitas este mes: {1}.\nIngresos por entradas del mes pasado: {2}."
+  },
+  {
+   "key": "citymonuments.line",
+   "text": "{0} de {1} visitantes · {2} visitas este mes · {3} el pasado"
+  },
+  {
+   "key": "citymonuments.noroad",
+   "text": "Sin visitantes: necesita una calle con acera a menos de 40 m."
+  },
+  {
+   "key": "citymonuments.noroom",
+   "text": "Sin visitantes: no hay suelo libre alrededor donde ponerse."
+  },
+  {
+   "key": "citymonuments.going",
+   "text": "De camino a ver {0}"
+  },
+  {
+   "key": "citymonuments.at",
+   "text": "Visitando {0}"
+  },
+  {
+   "key": "citymonuments.opt.people",
+   "text": "Visitantes a la vez, como mucho, en el monumento más grande"
+  },
+  {
+   "key": "citymonuments.opt.reach",
+   "text": "Desde qué distancia vienen andando al monumento más grande"
+  },
+  {
+   "key": "citymonuments.opt.ticket",
+   "text": "Precio de la entrada por visita (0 = gratis)"
+  },
+  {
+   "key": "citymonuments.opt.appeal",
+   "text": "Los monumentos suben el valor del suelo de alrededor"
+  },
+  {
+   "key": "citymonuments.opt.giants",
+   "text": "Los objetos gigantes de otros mods también son monumentos"
+  },
+  {
+   "key": "citymonuments.game.VenusBlendered",
+   "text": "Venus"
+  },
+  {
+   "key": "citymonuments.game.Sophocles",
+   "text": "Sófocles"
+  },
+  {
+   "key": "citymonuments.game.Obelisk",
+   "text": "Obelisco"
+  },
+  {
+   "key": "citymonuments.game.Portal",
+   "text": "Portal"
+  },
+  {
+   "key": "citymonuments.game.Mausoleum",
+   "text": "Mausoleo"
+  },
+  {
+   "key": "citymonuments.game.Stone Circle",
+   "text": "Círculo de piedras"
+  },
+  {
+   "key": "citymonuments.game.Garden Folly",
+   "text": "Templete de jardín"
+  },
+  {
+   "key": "citymonuments.tab.place",
+   "text": "Colocar"
+  },
+  {
+   "key": "citymonuments.tab.city",
+   "text": "En tu ciudad"
+  },
+  {
+   "key": "citymonuments.tab.chart",
+   "text": "Gráfica"
+  },
+  {
+   "key": "citymonuments.city.none",
+   "text": "Todavía no hay monumentos en esta ciudad."
+  },
+  {
+   "key": "citymonuments.chart.visits",
+   "text": "Visitas cada mes"
+  },
+  {
+   "key": "citymonuments.chart.present",
+   "text": "Visitantes a la vez"
+  },
+  {
+   "key": "citymonuments.now",
+   "text": "Ahora"
+  },
+  {
+   "key": "citymonuments.ago",
+   "text": "Hace {0} meses"
+  },
+  {
+   "key": "citymonuments.nodata",
+   "text": "La gráfica empieza a los dos meses."
+  },
+  {
+   "key": "citymonuments.of",
+   "text": "{0} de {1}"
+  },
+  {
+   "key": "citymonuments.free",
+   "text": "Gratis"
+  },
+  {
+   "key": "citymonuments.none.short",
+   "text": "No se puede llegar"
+  },
+  {
+   "key": "citymonuments.card.labels",
+   "text": "Visitantes ahora mismo\nDe camino o de vuelta\nVisitas este mes\nVisitas en total\nEntradas del mes pasado\nTamaño\nOcupación al mes\nCuánto mejora el barrio\nValor del suelo aquí"
+  },
+  {
+   "key": "citymonuments.opt.pull",
+   "text": "Cuántos vecinos van a ver el monumento más grande"
+  },
+  {
+   "key": "citymonuments.tab.others",
+   "text": "Otros objetos"
+  },
+  {
+   "key": "citymonuments.remove",
+   "text": "Quitar"
+  },
+  {
+   "key": "citymonuments.add",
+   "text": "Es monumento"
+  },
+  {
+   "key": "citymonuments.others.none",
+   "text": "No hay más objetos de otros mods."
+  },
+  {
+   "key": "citymonuments.others.help",
+   "text": "Objetos de otros mods que no cuentan como monumento.\nAñade los que quieras y la gente irá a verlos."
+  },
+  {
+   "key": "citymonuments.game.Fountain Chalice",
+   "text": "Fuente de copa"
+  },
+  {
+   "key": "citymonuments.game.Fountain Wall",
+   "text": "Fuente de muro"
+  },
+  {
+   "key": "citymonuments.game.Fountain Square",
+   "text": "Fuente cuadrada"
+  },
+  {
+   "key": "citymonuments.game.Fountain RoseVase",
+   "text": "Fuente de las rosas"
+  },
+  {
+   "key": "citymonuments.game.Fountain Tiered",
+   "text": "Fuente de pisos"
+  },
+  {
+   "key": "citymonuments.game.Fountain Tropical",
+   "text": "Fuente tropical"
+  },
+  {
+   "key": "citymonuments.game.Fountain Venus",
+   "text": "Fuente de Venus"
+  },
+  {
+   "key": "citymonuments.opt.stay",
+   "text": "Cuánto se quedan mirando el monumento más grande, como mucho"
+  },
+  {
+   "key": "citymonuments.opt.border",
+   "text": "Cuánto borde de un monumento pueden pisar las parcelas de al lado"
+  },
+  {
+   "key": "citymonuments.edit",
+   "text": "Editar"
+  },
+  {
+   "key": "citymonuments.done",
+   "text": "Listo"
+  },
+  {
+   "key": "citymonuments.edit.help",
+   "text": "Al quitarlo ya no cuenta, pero sigue en la ciudad.\nLo recuperas en «Otros objetos»."
+  },
+  {
+   "key": "citymonuments.opt.snap",
+   "text": "Al colocarlos, los monumentos encajan en la calle (con Mayús, libres)"
+  }
+ ]
+}

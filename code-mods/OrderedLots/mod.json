@@ -1,0 +1,11 @@
+{
+    "id": "495247ba8cd34da9b5a9dd8c53a9ded7",
+    "title": "M2. Ordered Lots",
+    "description": "Clean, straight rows of points when you draw a lot by hand.\n\nIn the game's point by point lot tool, every street around a block places its own white points at the depth you set. The rows of all those streets cross each other, and the block fills with points that are hard to follow. This mod tidies them up.\n\nWhat it does:\n- White points stand opposite the blue ones along each street, at the depth you set.\n- Move the lot depth slider and the rows move with it.\n- Rows of different streets no longer cross. Where they would overlap, the last street you touched with the cursor keeps its full row.\n- You still draw lots point by point, with any shape and starting anywhere.\n\nHow to use it:\n1. Open a zoning tool and pick the third mode, the one that draws a lot point by point.\n2. Set the lot depth.\n3. Move the cursor over a blue point of the street your lots should face.\n4. Click the corners of your lot, using blue and white points.\n\nGood to know:\n- The lot width slider works as in the base game: it is for the two automatic modes, not for this one.\n- White points appear up to about 200 m from the cursor (less with very deep lots).\n- You can turn the mod off in its options to get the game's own points back.\n- The lots are normal game lots. The mod writes nothing to your save, so you can remove it at any time.\n- It adds no buildings.\n\nThis is a code mod for an Early Access game, so a game update may break it until I update it.",
+    "author": "Veletti",
+    "version": "1.3",
+    "workshopId": "3863532409",
+    "visibility": "private",
+    "dependencies": [],
+    "visibilityChanged": false
+}

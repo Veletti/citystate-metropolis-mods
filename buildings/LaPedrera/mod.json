@@ -1,0 +1,11 @@
+{
+    "id": "80ae3d59171845c79bfcd33096668329",
+    "title": "7. La Pedrera, Barcelona",
+    "description": "La Pedrera (Casa Milà) by Antoni Gaudí: the wavy stone corner building of Passeig de Gràcia, with its wrought-iron balconies, chamfered corner, courtyards and sculpted rooftop chimneys.\n\nMany of its windows light up at night.\n\nHow to place it:\n1. Open the park tool and choose the Blank layout.\n2. Draw an empty park of 6 x 10 cells (36 x 60 m) on fairly flat land. The tool shows points, not cells, so count 7 x 11 points.\n3. Open the prop tool and pick LaPedrera_6x10. The size is in its name.\n4. Place it on the empty park. Hold Ctrl and turn the mouse wheel to rotate it until it lines up.\n\nIts two party walls are flush with the edge, so other buildings can stand right next to it.\n\nIt is a decoration: it has no visitors, jobs or residents.\n\nIt is one very detailed prop (about 142,000 triangles, with a lighter model for longer distances).\n\nFan-made model, built from photos and drawings of the real building. Some hidden details are approximate.",
+    "author": "Veletti",
+    "version": "1.0",
+    "workshopId": "3863290064",
+    "visibility": "private",
+    "dependencies": [],
+    "visibilityChanged": false
+}

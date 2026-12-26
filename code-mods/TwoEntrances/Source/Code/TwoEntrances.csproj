@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compilar:  dotnet build -c Release
+       Si el juego está en otra carpeta:  dotnet build -c Release -p:ManagedDir="...\Citystate Metropolis_Data\Managed" -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <AssemblyName>TwoEntrances</AssemblyName>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+    <ManagedDir Condition="'$(ManagedDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\Citystate Metropolis\Citystate Metropolis_Data\Managed</ManagedDir>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+  </PropertyGroup>
+  <!-- Se compila contra las mismas bibliotecas que trae el juego, también las de .NET: los cambios de Harmony que editan
+       instrucciones usan tipos (ILGenerator, Label) que la referencia normal de netstandard no ofrece. -->
+  <PropertyGroup>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <NoStdLib>true</NoStdLib>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(ManagedDir)/*.dll">
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

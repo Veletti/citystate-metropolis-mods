@@ -1,0 +1,220 @@
+{
+ "entries": [
+  {
+   "key": "citymonuments.title",
+   "text": "Monuments"
+  },
+  {
+   "key": "citymonuments.place",
+   "text": "Place"
+  },
+  {
+   "key": "citymonuments.see",
+   "text": "Show"
+  },
+  {
+   "key": "citymonuments.none",
+   "text": "No monuments installed. Subscribe to one on the Workshop, such as La Pedrera or the Torre Agbar."
+  },
+  {
+   "key": "citymonuments.summary",
+   "text": "Visitors right now: {0}. Visits this month: {1}.\nTicket income last month: {2}."
+  },
+  {
+   "key": "citymonuments.line",
+   "text": "{0} of {1} visitors · {2} visits this month · {3} last month"
+  },
+  {
+   "key": "citymonuments.noroad",
+   "text": "No visitors: it needs a street with a sidewalk within 40 m."
+  },
+  {
+   "key": "citymonuments.noroom",
+   "text": "No visitors: there is no free ground around it to stand on."
+  },
+  {
+   "key": "citymonuments.going",
+   "text": "Going to see {0}"
+  },
+  {
+   "key": "citymonuments.at",
+   "text": "Visiting {0}"
+  },
+  {
+   "key": "citymonuments.opt.people",
+   "text": "Most visitors at once in the largest monument"
+  },
+  {
+   "key": "citymonuments.opt.reach",
+   "text": "How far people walk to see the largest monument"
+  },
+  {
+   "key": "citymonuments.opt.ticket",
+   "text": "Ticket price per visit (0 = free)"
+  },
+  {
+   "key": "citymonuments.opt.appeal",
+   "text": "Monuments raise the land value around them"
+  },
+  {
+   "key": "citymonuments.opt.giants",
+   "text": "Giant objects from other mods are also monuments"
+  },
+  {
+   "key": "citymonuments.game.VenusBlendered",
+   "text": "Venus"
+  },
+  {
+   "key": "citymonuments.game.Sophocles",
+   "text": "Sophocles"
+  },
+  {
+   "key": "citymonuments.game.Obelisk",
+   "text": "Obelisk"
+  },
+  {
+   "key": "citymonuments.game.Portal",
+   "text": "Portal"
+  },
+  {
+   "key": "citymonuments.game.Mausoleum",
+   "text": "Mausoleum"
+  },
+  {
+   "key": "citymonuments.game.Stone Circle",
+   "text": "Stone circle"
+  },
+  {
+   "key": "citymonuments.game.Garden Folly",
+   "text": "Garden folly"
+  },
+  {
+   "key": "citymonuments.tab.place",
+   "text": "Place"
+  },
+  {
+   "key": "citymonuments.tab.city",
+   "text": "In your city"
+  },
+  {
+   "key": "citymonuments.tab.chart",
+   "text": "Chart"
+  },
+  {
+   "key": "citymonuments.city.none",
+   "text": "There are no monuments in this city yet."
+  },
+  {
+   "key": "citymonuments.chart.visits",
+   "text": "Visits each month"
+  },
+  {
+   "key": "citymonuments.chart.present",
+   "text": "Visitors at the same time"
+  },
+  {
+   "key": "citymonuments.now",
+   "text": "Now"
+  },
+  {
+   "key": "citymonuments.ago",
+   "text": "{0} months ago"
+  },
+  {
+   "key": "citymonuments.nodata",
+   "text": "The chart starts after two months."
+  },
+  {
+   "key": "citymonuments.of",
+   "text": "{0} of {1}"
+  },
+  {
+   "key": "citymonuments.free",
+   "text": "Free"
+  },
+  {
+   "key": "citymonuments.none.short",
+   "text": "Cannot be reached"
+  },
+  {
+   "key": "citymonuments.card.labels",
+   "text": "Visitors right now\nOn their way or leaving\nVisits this month\nVisits in total\nTickets last month\nSize\nMonthly occupancy\nHow much it improves the area\nLand value here"
+  },
+  {
+   "key": "citymonuments.opt.pull",
+   "text": "How many neighbors go to see the largest monument"
+  },
+  {
+   "key": "citymonuments.tab.others",
+   "text": "Other objects"
+  },
+  {
+   "key": "citymonuments.remove",
+   "text": "Remove"
+  },
+  {
+   "key": "citymonuments.add",
+   "text": "Make monument"
+  },
+  {
+   "key": "citymonuments.others.none",
+   "text": "There are no other objects from mods."
+  },
+  {
+   "key": "citymonuments.others.help",
+   "text": "Objects from other mods that are not monuments.\nAdd the ones you want: people will visit them."
+  },
+  {
+   "key": "citymonuments.game.Fountain Chalice",
+   "text": "Chalice fountain"
+  },
+  {
+   "key": "citymonuments.game.Fountain Wall",
+   "text": "Wall fountain"
+  },
+  {
+   "key": "citymonuments.game.Fountain Square",
+   "text": "Square fountain"
+  },
+  {
+   "key": "citymonuments.game.Fountain RoseVase",
+   "text": "Rose fountain"
+  },
+  {
+   "key": "citymonuments.game.Fountain Tiered",
+   "text": "Tiered fountain"
+  },
+  {
+   "key": "citymonuments.game.Fountain Tropical",
+   "text": "Tropical fountain"
+  },
+  {
+   "key": "citymonuments.game.Fountain Venus",
+   "text": "Venus fountain"
+  },
+  {
+   "key": "citymonuments.opt.stay",
+   "text": "How long people look at the largest monument, at most"
+  },
+  {
+   "key": "citymonuments.opt.border",
+   "text": "How much of a monument's edge neighboring lots may overlap"
+  },
+  {
+   "key": "citymonuments.edit",
+   "text": "Edit"
+  },
+  {
+   "key": "citymonuments.done",
+   "text": "Done"
+  },
+  {
+   "key": "citymonuments.edit.help",
+   "text": "Removed objects stop counting but stay in the city.\nGet them back in \"Other objects\"."
+  },
+  {
+   "key": "citymonuments.opt.snap",
+   "text": "Monuments snap to the street when placed (hold Shift to place freely)"
+  }
+ ]
+}

@@ -1,0 +1,80 @@
+{
+ "entries": [
+  {
+   "key": "twoentrances.title",
+   "text": "Building entrances"
+  },
+  {
+   "key": "twoentrances.tooltip",
+   "text": "Entrances: pick where people and cars come in"
+  },
+  {
+   "key": "twoentrances.people",
+   "text": "Pedestrians"
+  },
+  {
+   "key": "twoentrances.cars",
+   "text": "Parking"
+  },
+  {
+   "key": "twoentrances.reset",
+   "text": "Back to the game's entrances"
+  },
+  {
+   "key": "twoentrances.pick",
+   "text": "Click a finished building."
+  },
+  {
+   "key": "twoentrances.pickpeople",
+   "text": "Click a blue point for the pedestrians, or another building."
+  },
+  {
+   "key": "twoentrances.pickcars",
+   "text": "Click an orange point for the parking ramp, or another building."
+  },
+  {
+   "key": "twoentrances.nostreet",
+   "text": "No side of this building faces a street with a sidewalk."
+  },
+  {
+   "key": "twoentrances.nogarage",
+   "text": "This building has no underground parking"
+  },
+  {
+   "key": "twoentrances.house",
+   "text": "Houses are not supported."
+  },
+  {
+   "key": "twoentrances.unfinished",
+   "text": "Wait until the building is finished."
+  },
+  {
+   "key": "twoentrances.sameplace",
+   "text": "Cars and pedestrians can't share the same point."
+  },
+  {
+   "key": "twoentrances.done",
+   "text": "Entrance changed"
+  },
+  {
+   "key": "twoentrances.noramp",
+   "text": "That street can't take the ramp. Nothing was changed."
+  },
+  {
+   "key": "twoentrances.working",
+   "text": "Redrawing the building. You can click another one."
+  },
+  {
+   "key": "twoentrances.doorfirst",
+   "text": "Pick a pedestrian entrance first"
+  },
+  {
+   "key": "twoentrances.doorin",
+   "text": "No door here? Add one"
+  },
+  {
+   "key": "twoentrances.doorout",
+   "text": "Remove the added door"
+  }
+ ]
+}

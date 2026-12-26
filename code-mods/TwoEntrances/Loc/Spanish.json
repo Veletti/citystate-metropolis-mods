@@ -1,0 +1,80 @@
+{
+ "entries": [
+  {
+   "key": "twoentrances.title",
+   "text": "Entradas del edificio"
+  },
+  {
+   "key": "twoentrances.tooltip",
+   "text": "Entradas: elige por dónde pasan peatones y coches"
+  },
+  {
+   "key": "twoentrances.people",
+   "text": "Peatones"
+  },
+  {
+   "key": "twoentrances.cars",
+   "text": "Parking"
+  },
+  {
+   "key": "twoentrances.reset",
+   "text": "Volver a las entradas del juego"
+  },
+  {
+   "key": "twoentrances.pick",
+   "text": "Pincha un edificio terminado."
+  },
+  {
+   "key": "twoentrances.pickpeople",
+   "text": "Pincha un punto azul para los peatones, u otro edificio."
+  },
+  {
+   "key": "twoentrances.pickcars",
+   "text": "Pincha un punto naranja para la rampa del parking, u otro edificio."
+  },
+  {
+   "key": "twoentrances.nostreet",
+   "text": "Ningún lado de este edificio da a una calle con acera."
+  },
+  {
+   "key": "twoentrances.nogarage",
+   "text": "Este edificio no tiene parking subterráneo"
+  },
+  {
+   "key": "twoentrances.house",
+   "text": "Las casas no están incluidas."
+  },
+  {
+   "key": "twoentrances.unfinished",
+   "text": "Espera a que el edificio esté terminado."
+  },
+  {
+   "key": "twoentrances.sameplace",
+   "text": "Coches y peatones no pueden compartir el mismo punto."
+  },
+  {
+   "key": "twoentrances.done",
+   "text": "Entrada cambiada"
+  },
+  {
+   "key": "twoentrances.noramp",
+   "text": "Esa calle no admite la rampa. No se ha cambiado nada."
+  },
+  {
+   "key": "twoentrances.working",
+   "text": "Redibujando el edificio. Puedes pinchar otro."
+  },
+  {
+   "key": "twoentrances.doorfirst",
+   "text": "Elige antes la entrada de peatones"
+  },
+  {
+   "key": "twoentrances.doorin",
+   "text": "¿No hay puerta aquí? Pon una"
+  },
+  {
+   "key": "twoentrances.doorout",
+   "text": "Quitar la puerta añadida"
+  }
+ ]
+}

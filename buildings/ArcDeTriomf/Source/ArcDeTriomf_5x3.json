@@ -1,0 +1,22 @@
+{
+  "name": "ArcDeTriomf_5x3",
+  "category": "prop",
+  "values": [
+    {
+      "key": "mesh",
+      "value": "ArcDeTriomf.fbx"
+    },
+    {
+      "key": "far",
+      "value": "ArcDeTriomf_far.fbx"
+    },
+    {
+      "key": "size",
+      "value": "6"
+    },
+    {
+      "key": "placeable",
+      "value": "true"
+    }
+  ]
+}

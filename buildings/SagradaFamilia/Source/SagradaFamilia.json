@@ -1,0 +1,22 @@
+{
+  "name": "SagradaFamilia",
+  "category": "prop",
+  "values": [
+    {
+      "key": "mesh",
+      "value": "SagradaFamilia.fbx"
+    },
+    {
+      "key": "far",
+      "value": "SagradaFamilia_far.fbx"
+    },
+    {
+      "key": "size",
+      "value": "6"
+    },
+    {
+      "key": "placeable",
+      "value": "true"
+    }
+  ]
+}

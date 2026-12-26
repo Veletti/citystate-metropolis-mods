@@ -1,0 +1,11 @@
+{
+    "id": "bba16436ea1a4e77aa7744cbaa8feb1e",
+    "title": "3. Barcelona Eixample Blocks",
+    "description": "16 apartment block styles inspired by Barcelona, with the chamfered corners of the Eixample district.\n\nLow class: Eixample Classic, Gracia Old Town, Green Awnings, Yellow Striped Awnings, Concrete Panels.\nMiddle class: Eixample Ochre, Sgraffito, Rationalist, Crimson Balconies, White Galleries.\nHigh class: Eixample Grand, Spired Corner, Catalan Modernisme, White Bands, Floating Terraces, White Waves.\n\nHow to get them: zone multi-storey residential (6 to 10 floors looks best). They appear mixed with the vanilla buildings.\n\nContains code: a small script picks chamfered corners where a building faces two streets and square corners elsewhere. Keep it enabled, or corners will look mixed.\n\nThe night screenshots use the Day/Night mod, which is not included or required. Some of the more detailed styles have more geometry than the vanilla buildings.",
+    "author": "Veletti",
+    "version": "1.0",
+    "workshopId": "3862675360",
+    "visibility": "private",
+    "dependencies": [],
+    "visibilityChanged": false
+}

@@ -1,0 +1,22 @@
+{
+  "name": "CasaBatllo_3x5",
+  "category": "prop",
+  "values": [
+    {
+      "key": "mesh",
+      "value": "CasaBatllo.fbx"
+    },
+    {
+      "key": "far",
+      "value": "CasaBatllo_far.fbx"
+    },
+    {
+      "key": "size",
+      "value": "6"
+    },
+    {
+      "key": "placeable",
+      "value": "true"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+    "id": "a1af557ac8e847968e9312416f72f639",
+    "title": "M1. Visible Landmarks",
+    "description": "Giant landmarks no longer vanish when you zoom out.\n\nThe base game stops drawing even the largest props about 1,000 m from the camera. A cathedral or a tower disappears while the streets around it stay. With this mod they remain visible from afar.\n\nWhat it affects:\n- Giant modded props, at least 25 m in size, that include a far model (a lighter version for long distances).\n- They can be from any author. My Barcelona landmarks (numbers 4 to 8) all work with it.\n- Smaller props, such as benches or small statues, keep the game's normal distance. There can be thousands of them, and drawing them all from afar would cost FPS for something you would barely see.\n- Up close, nothing changes.\n\nOptions:\n- Turn it on or off.\n- Choose the distance, from 1,500 to 16,000 m. The default is 6,000 m, and 16,000 m covers the whole map.\n\nIt adds no buildings or props. It writes nothing to your save, so you can remove it at any time.\n\nDrawing more landmarks can cost some FPS. If you notice it, lower the distance.\n\nThis is a code mod for an Early Access game, so a game update may break it until I update it.",
+    "author": "Veletti",
+    "version": "1.1",
+    "workshopId": "3863343443",
+    "visibility": "private",
+    "dependencies": [],
+    "visibilityChanged": false
+}

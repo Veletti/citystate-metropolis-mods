@@ -1,0 +1,11 @@
+{
+    "id": "652361cace754bee984fb13db68d3146",
+    "title": "8. Casa Batlló, Barcelona",
+    "description": "Casa Batlló by Antoni Gaudí: the mosaic facade with its bone-like columns, mask balconies, scaled roof and the tower with its cross.\n\nIts windows light up at night. The whole house is enlarged by 24% so that it fills three cells without gaps.\n\nHow to place it:\n1. Open the park tool and choose the Blank layout.\n2. Draw an empty park of 3 x 5 cells (18 x 30 m) on fairly flat land. The tool shows points, not cells, so count 4 x 6 points.\n3. Open the prop tool and pick CasaBatllo_3x5. The size is in its name.\n4. Place it on the empty park. Hold Ctrl and turn the mouse wheel to rotate it until it lines up.\n\nIts side walls are flush with the edge, so other buildings can stand right next to it.\n\nIt is a decoration: it has no visitors, jobs or residents.\n\nIt is one very detailed prop (about 174,000 triangles, with a lighter model for longer distances).\n\nFan-made model, built from photos and drawings of the real building. Some hidden details are approximate.",
+    "author": "Veletti",
+    "version": "1.0",
+    "workshopId": "3863337849",
+    "visibility": "private",
+    "dependencies": [],
+    "visibilityChanged": false
+}

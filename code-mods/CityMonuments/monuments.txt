@@ -1,0 +1,31 @@
+# The mod finds monuments by itself: the monuments and fountains of the game and, from other mods,
+# giant objects and anything whose name has one of the words below.
+# Players can also add or remove any object in the game, in the "Other objects" tab.
+#
+# MODDERS: put a file like this one, named monuments.txt, in your own mod folder (next to mod.json)
+# to say which of your objects are monuments. It only counts for the objects of your mod.
+#
+#   item | name | inner     a monument
+#   -item                   not a monument
+#   *word word ...          words that make a monument (only in the file of City Monuments)
+#   *-word word ...         words that never do, even next to one of the above ("StatueLamp")
+#
+#   item   start of the object's file name in its mod ("TorreAgbar" also matches "TorreAgbar_8x8")
+#   name   shown in the game
+#   inner  optional: how many meters inside its edge people may stand (for gardens with water)
+SagradaFamilia | Sagrada Família
+LaPedrera | La Pedrera
+CasaBatllo | Casa Batlló
+TorreAgbar | Torre Agbar
+ArcDeTriomf | Arc de Triomf
+# Park furniture that the game counts as monuments
+-Playground
+-SmallSlide
+-GazeboA
+-PergolaC
+# Without accents. A final "s" also matches.
+*monument memorial landmark statue sculpture bust fountain obelisk monolith menhir dolmen megalith stonehenge totem colossus
+*mausoleum cenotaph pantheon temple shrine pagoda pyramid sphinx ziggurat cathedral basilica castle palace triumphal amphitheater amphitheatre colosseum
+*monumento memoriale estatua escultura busto fuente obelisco monolito coloso mausoleo cenotafio panteon templo piramide esfinge catedral castillo palacio
+*fontaine obelisque cathedrale chateau palais denkmal skulptur brunnen schloss fontana statua scultura fonte
+*-drinking lamp light bench seat chair table fence sign billboard bin trash pot vase planter bush hedge tree flower banco farola fuentecilla
