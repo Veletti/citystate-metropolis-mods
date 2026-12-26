@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace CityMonuments
 {
-    // Cada cambio solo actúa si se trata de un monumento; en lo demás el juego sigue igual.
+    // Each change only acts on a monument; for everything else the game stays the same.
 
     [HarmonyPatch(typeof(DataManager), nameof(DataManager.RegisterProp))]
     internal static class PlacedPatch
@@ -40,7 +40,7 @@ namespace CityMonuments
         }
     }
 
-    // El juego apunta el atractivo de un objeto justo después de registrarlo.
+    // The game writes down an object's appeal right after registering it.
     [HarmonyPatch(typeof(LotManager), nameof(LotManager.AddPropAreaData))]
     internal static class AppealStartPatch
     {
@@ -71,7 +71,7 @@ namespace CityMonuments
         }
     }
 
-    // Un hogar va a salir de casa: primero se mira si le apetece ver un monumento; si no, decide el juego.
+    // A household is about to leave home: first, whether they feel like seeing a monument; if not, the game decides.
     [HarmonyPatch(typeof(Activities), nameof(Activities.Depart))]
     internal static class DepartPatch
     {
@@ -109,8 +109,8 @@ namespace CityMonuments
         }
     }
 
-    // Los monumentos no tienen volumen para el ratón, solo una base. Si el clic da en uno, se enseña su ficha
-    // y el juego hace como si el ratón estuviera sobre una ventana: así no abre además la del edificio de detrás.
+    // Monuments have no volume for the mouse, only a base. If the click hits one, its card is shown
+    // and the game acts as if the mouse were over a window: that way it does not also open the card of the building behind.
     [HarmonyPatch(typeof(MainInterface), "Update")]
     internal static class ClickPatch
     {
@@ -128,7 +128,7 @@ namespace CityMonuments
                 {
                     if (Raycaster.targetLot != null)
                     {
-                        MonumentCard.Close(); // Sale la ficha del edificio
+                        MonumentCard.Close(); // The building's card is shown
                     }
                 }
                 else
@@ -169,7 +169,7 @@ namespace CityMonuments
         }
     }
 
-    // El juego busca la calle desde el centro del objeto, a 40 m como mucho. En un monumento grande se busca desde su borde.
+    // The game looks for the street from the object's center, 40 m at most. For a big monument it is searched from its edge.
     [HarmonyPatch(typeof(Activities), "Gate")]
     internal static class GatePatch
     {
@@ -216,7 +216,7 @@ namespace CityMonuments
         }
     }
 
-    // En un banco se acercan por delante y se sientan hacia atrás; aquí se quedan donde han llegado.
+    // At a bench they come from the front and sit down backwards; here they stay where they arrived.
     [HarmonyPatch(typeof(TrafficAgent), "StandPoint")]
     internal static class StandPatch
     {
@@ -229,8 +229,8 @@ namespace CityMonuments
                 {
                     Vector3 seat = monument.place.seats[ta.slotIndex];
                     __result = seat;
-                    // El juego llega a un banco de lado y sale de él de frente: aquí eso sería cruzar el monumento.
-                    // Al llegar, "de lado" es la línea recta; al irse, de frente es hacia la salida.
+                    // The game reaches a bench sideways and leaves it forwards: here that would mean walking through the monument.
+                    // On arrival, "sideways" is the straight line; when leaving, forwards is towards the exit.
                     Vector3 way = seat - (Vector3)ta.lanePosition;
                     way.y = 0f;
                     bool arriving = way.sqrMagnitude > 0.1f;
@@ -249,7 +249,7 @@ namespace CityMonuments
         }
     }
 
-    // De la acera a su puesto, en línea recta: es lo que se ha comprobado que está libre.
+    // From the sidewalk to their spot, in a straight line: that is what has been checked to be free.
     [HarmonyPatch(typeof(TrafficAgent), "WalkToSeat")]
     internal static class ApproachPatch
     {
@@ -275,7 +275,7 @@ namespace CityMonuments
         }
     }
 
-    // De pie y no sentados. Y aquí es donde cuenta la visita.
+    // Standing, not sitting. And this is where the visit counts.
     [HarmonyPatch(typeof(TrafficAgent), "Sit")]
     internal static class LookPatch
     {
@@ -287,7 +287,7 @@ namespace CityMonuments
                 if (monument != null)
                 {
                     ta.clips = 0;
-                    int until = TrafficManager.gameTick + Monuments.StayTicks(monument); // El juego pone lo de un banco: de 3 a 7 minutos
+                    int until = TrafficManager.gameTick + Monuments.StayTicks(monument); // The game sets the time of a bench: 3 to 7 minutes
                     ta.waitUntilTick = startStay ? until : Math.Min(ta.waitUntilTick, until);
                     if (startStay)
                     {
@@ -302,7 +302,7 @@ namespace CityMonuments
         }
     }
 
-    // La ficha del vecino dice qué va a ver, en vez de "descansando".
+    // The resident's card says what they are going to see, instead of "resting".
     [HarmonyPatch(typeof(CensusAgent), "ShowAgentData")]
     internal static class CensusPatch
     {

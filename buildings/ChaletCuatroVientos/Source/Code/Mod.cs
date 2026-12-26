@@ -4,8 +4,8 @@ using UnityEngine;
 
 namespace RoofCorners
 {
-    // Elige la pieza de tejado según las celdas en diagonal, en las casas de teja de este mod.
-    // No guarda nada en la partida ni cambia los datos de la parcela: solo decide qué se dibuja y con qué giro.
+    // Chooses the roof block from the diagonal cells, in this mod's tiled houses.
+    // Saves nothing in the city and does not change the lot's data: it only decides what is drawn and with which rotation.
     public class RoofCornersMod : SGCodeMod
     {
         private static RoofCornersMod instance;
@@ -21,13 +21,13 @@ namespace RoofCorners
             }
             catch (Exception exception)
             {
-                // Todo o nada: con medio parche, las piezas interiores saldrían sin girar.
+                // All or nothing: with half a patch, the inner blocks would come out unrotated.
                 Harmony.UnpatchAll(Harmony.Id);
                 LogError("El juego ha cambiado y el mod queda sin efecto. " + exception);
             }
         }
 
-        // Un solo aviso por sesión, para no inundar Player.log.
+        // A single warning per session, so Player.log is not flooded.
         internal static void WarnOnce(Exception exception)
         {
             if (warned)
@@ -45,7 +45,7 @@ namespace RoofCorners
 
         private static readonly string[] Styles = { "CottageCream", "CottageBrick", "VillaWhite", "VillaStone" };
 
-        // Casa ya diseñada de uno de los cuatro estilos de teja.
+        // House already designed, in one of the four tiled styles.
         internal static bool Applies(LotUnit lot)
         {
             if (lot is null)
@@ -53,7 +53,7 @@ namespace RoofCorners
                 return false;
             }
             LotData data = lot.data;
-            // blockData es null en la parcela ficticia de la vista previa del creador: ahí no se toca nada.
+            // blockData is null in the dummy lot of the creator's preview: nothing is touched there.
             if (data == null || data.blockData == null || data.grid == null || data.set == null || data.set.Length == 0 || !lot.isHouse)
             {
                 return false;
@@ -79,7 +79,7 @@ namespace RoofCorners
             return false;
         }
 
-        // Misma prueba que LotBuilding.UpdateAllTileShapes para la planta 0. Fuera de la parcela no hay celda.
+        // Same test as LotBuilding.UpdateAllTileShapes for floor 0. Outside the lot there is no cell.
         private static bool Empty(LotUnit lot, int x, int z, int corner, int rotation)
         {
             CornerRule.Diagonal(corner, rotation, out int di, out int dj);
@@ -87,7 +87,7 @@ namespace RoofCorners
             return !tile.exists || tile.type != 0;
         }
 
-        // Sub-set y giro añadido. Falso si la pieza se queda como la eligió el juego.
+        // Sub-set and added turn. False if the block stays as the game chose it.
         internal static bool Choose(LotUnit lot, BlockData block, byte chosen, out byte subSet, out int turn)
         {
             subSet = chosen;
@@ -125,14 +125,14 @@ namespace RoofCorners
             }
         }
 
-        // Giro añadido, en grados, de la pieza interior de esa celda. 0 si no hay que girarla.
+        // Added rotation, in degrees, of the inner block of that cell. 0 if it does not need rotating.
         internal static float Yaw(LotUnit lot, BlockData block)
         {
             return block.shape == CornerRule.ShapeO && Choose(lot, block, 0, out _, out int turn) ? 90f * turn : 0f;
         }
     }
 
-    // Qué pieza: lo usan el dibujo final (cerca y lejos), la obra y los accesorios.
+    // Which block: used by the final drawing (near and far), the construction stage and the accessories.
     [HarmonyPatch(typeof(LotBuilding), nameof(LotBuilding.GetSubSet), new Type[] { typeof(LotUnit), typeof(int), typeof(BlockData) })]
     internal static class SubSetPatch
     {
@@ -152,8 +152,8 @@ namespace RoofCorners
         }
     }
 
-    // Giro de la O en el dibujo final. Cambia la matriz del registro que va a la tarjeta gráfica, no BlockData.
-    // Va antes que los postfix de otros mods (Day/Night), para que lean ya la matriz buena.
+    // Rotation of the O in the final drawing. Changes the matrix of the record sent to the graphics card, not BlockData.
+    // Runs before the postfixes of other mods (Day/Night), so that they already read the right matrix.
     [HarmonyPatch(typeof(VPIGBuildingRecordBuilder), nameof(VPIGBuildingRecordBuilder.Build))]
     [HarmonyPriority(Priority.First)]
     internal static class DrawPatch
@@ -183,7 +183,7 @@ namespace RoofCorners
             }
         }
 
-        // El bloque se reconoce por su posición exacta. Los cimientos van 1 cm más abajo y no hace falta girarlos.
+        // The block is recognized by its exact position. The foundations sit 1 cm lower and need no rotation.
         private static void Turn(VPIGLotRecord record, Vector3 position, float yaw)
         {
             Matrix4x4 turn = Matrix4x4.Rotate(Quaternion.Euler(0f, yaw, 0f));
@@ -198,7 +198,7 @@ namespace RoofCorners
         }
     }
 
-    // Giro de la O durante la obra: gira el objeto provisional antes de que el juego lea su matriz.
+    // Rotation of the O during construction: rotates the temporary object before the game reads its matrix.
     [HarmonyPatch(typeof(ConstructionBlock), nameof(ConstructionBlock.StartBuild))]
     internal static class ConstructionPatch
     {

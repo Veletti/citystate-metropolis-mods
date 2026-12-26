@@ -4,13 +4,13 @@ using UnityEngine;
 
 namespace CityMonuments
 {
-    // Una parcela pegada a un monumento tiene los puntos de ese lado justo en el borde, y para el juego el borde ya está ocupado:
-    // se los salta y la parcela sale en diagonal. Aquí las parcelas pueden pisar una franja estrecha del monumento.
+    // A lot next to a monument has the points of that side right on the edge, and for the game the edge is already taken:
+    // it skips them and the lot comes out diagonal. Here lots may overlap a narrow strip of the monument.
     public static class Border
     {
-        private const float Slack = 0.1f; // El borde exacto cae a un lado o a otro según los decimales
+        private const float Slack = 0.1f; // The exact edge falls on one side or the other depending on rounding
 
-        // A qué distancia hacia dentro del borde está el punto. Negativa, fuera.
+        // How far inside the edge the point is. Negative: outside.
         public static float Depth(Rect footprint, float x, float z)
         {
             return Mathf.Min(Mathf.Min(x - footprint.xMin, footprint.xMax - x), Mathf.Min(z - footprint.yMin, footprint.yMax - z));
@@ -22,7 +22,7 @@ namespace CityMonuments
             return margin > 0f && depth > -Slack && depth < margin - Slack;
         }
 
-        // El juego dice que el punto está ocupado. ¿Es solo por el borde de un monumento?
+        // The game says the point is taken. Is it only because of a monument's edge?
         public static bool Free(Raycaster caster, Vector3 point, out Vector3 ground)
         {
             ground = point;
@@ -36,7 +36,7 @@ namespace CityMonuments
             if (!Physics.Raycast(from, Vector3.down, out RaycastHit first, caster.lotPlacementRayDistance, others | caster.propsOnly.value, QueryTriggerInteraction.Ignore)
                 || Monuments.Of(first.collider.gameObject) == null)
             {
-                return false; // Lo que estorba es otra cosa: una calle, un edificio u otro objeto
+                return false; // Something else is in the way: a street, a building or another object
             }
             if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit, caster.lotPlacementRayDistance, others, QueryTriggerInteraction.Ignore)
                 || hit.collider.gameObject.layer != 3 || TerrainMaskMap._.UnderWater(hit.point) || Parks._.InBorder(hit.point))

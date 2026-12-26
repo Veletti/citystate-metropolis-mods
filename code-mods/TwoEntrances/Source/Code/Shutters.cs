@@ -5,14 +5,14 @@ using UnityEngine;
 
 namespace TwoEntrances
 {
-    // Los bloques del Eixample guardan en su textura, siempre en el mismo sitio, el dibujo del portal y el de la persiana de local.
-    // Con eso, cada portal que sobra se tapa con una persiana metálica del mismo tamaño y la planta baja sigue siendo la suya.
-    // Las tapas se añaden al catálogo de piezas antes de que el juego lo suba a la gráfica: después ya no se puede.
+    // The Eixample blocks keep in their texture, always in the same place, the picture of the doorway and that of the shop shutter.
+    // With that, each extra doorway is covered with a metal shutter of the same size and the ground floor is still their own.
+    // The covers are added to the block catalog before the game uploads it to the graphics card: afterwards it is not possible.
     internal static class Shutters
     {
         private const float Atlas = 4096f;
 
-        private const float Gap = 0.03f;       // Lo que se adelanta la tapa para no pelearse con lo que hay detrás
+        private const float Gap = 0.03f;       // How far forward the cover goes so it does not flicker with what is behind
 
         private static readonly Rect Portal = new Rect(2064f / Atlas, 2064f / Atlas, 360f / Atlas, 560f / Atlas);
 
@@ -20,7 +20,7 @@ namespace TwoEntrances
 
         private class Cover
         {
-            public Vector3 normal;             // Hacia la calle, en los ejes de la pieza
+            public Vector3 normal;             // Towards the street, in the block's axes
 
             public int near;
 
@@ -29,9 +29,9 @@ namespace TwoEntrances
 
         private class Piece
         {
-            public List<Cover> portals;        // Persianas que tapan un portal
+            public List<Cover> portals;        // Shutters that cover a doorway
 
-            public List<Cover> shutters;       // Portales que tapan una persiana
+            public List<Cover> shutters;       // Doorways that cover a shutter
         }
 
         private static readonly Dictionary<int, Piece> pieces = new Dictionary<int, Piece>();
@@ -55,7 +55,7 @@ namespace TwoEntrances
                     Set set = family.lod0Sets[i];
                     if (string.IsNullOrEmpty(set.contentID))
                     {
-                        continue; // Los edificios del juego no llevan esta textura
+                        continue; // The game's buildings do not have this texture
                     }
                     for (int row = 0; row < 2; row++)
                     {
@@ -84,7 +84,7 @@ namespace TwoEntrances
             TwoEntrancesMod.Instance?.Log("Building styles with shutters: " + sets.Count + " (" + covers + " covers)");
         }
 
-        // Tapa los portales que sobran; en la casilla elegida deja el de su fachada, o lo pone sobre la persiana si no lo hay.
+        // Covers the extra doorways; in the chosen cell it leaves the one on its facade, or puts one over the shutter if there is none.
         public static void Dress(LotUnit lot, Entrance entrance, VPIGCatalog catalog, VPIGLotRecord record)
         {
             float ground = Soup.Ground(record);
@@ -124,7 +124,7 @@ namespace TwoEntrances
             }
         }
 
-        // El chaflán, a 45 grados, vale para sus dos calles.
+        // The chamfer, at 45 degrees, works for both of its streets.
         private static bool Faces(VPIGBlockRecord block, Cover cover, Vector3 street)
         {
             Matrix4x4 m = block.objectToWorld;
@@ -171,7 +171,7 @@ namespace TwoEntrances
             return covers;
         }
 
-        // Los rectángulos cuyas esquinas caen justo en las del dibujo: sus triángulos, juntos por fachada.
+        // The rectangles whose corners fall exactly on those of the picture: their triangles, grouped by facade.
         private static List<VPIGVertex[]> Panels(VPIGCatalog catalog, int id, Rect picture)
         {
             List<VPIGVertex> vertices = Soup.Read(catalog, id);
@@ -195,7 +195,7 @@ namespace TwoEntrances
 
         private static bool Corner(Vector2 uv, Rect picture)
         {
-            const float Near = 0.001f; // Cuatro píxeles: el dibujo vecino está a 24
+            const float Near = 0.001f; // Four pixels: the next picture is 24 away
             return (Mathf.Abs(uv.x - picture.xMin) < Near || Mathf.Abs(uv.x - picture.xMax) < Near)
                 && (Mathf.Abs(uv.y - picture.yMin) < Near || Mathf.Abs(uv.y - picture.yMax) < Near);
         }

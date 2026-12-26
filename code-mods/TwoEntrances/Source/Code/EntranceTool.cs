@@ -3,15 +3,15 @@ using UnityEngine;
 
 namespace TwoEntrances
 {
-    // La herramienta: se pincha un edificio y luego los puntos que se ofrecen sobre él.
-    // Azul = peatones, naranja = parking. Se pasa de un edificio a otro pinchándolos, sin salir de la herramienta.
+    // The tool: click a building and then the points offered on it.
+    // Blue = pedestrians, orange = parking. Click to go from one building to another, without leaving the tool.
     public class EntranceTool : MonoBehaviour
     {
         private static readonly Color People = new Color(0.25f, 0.65f, 1f);
 
         private static readonly Color Cars = new Color(1f, 0.55f, 0.1f);
 
-        private const float ClickReach = 6f; // Metros, como mucho, entre el ratón y el punto
+        private const float ClickReach = 6f; // Meters, at most, between the mouse and the point
 
         private SGModDraw draw;
 
@@ -19,11 +19,11 @@ namespace TwoEntrances
 
         private LotUnit lot;
 
-        private LotUnit redrawing;  // Se le acaba de mover la rampa: se vuelve a elegir solo cuando esté listo
+        private LotUnit redrawing;  // Its ramp has just been moved: it is selected again by itself when it is ready
 
-        private bool wantCars;      // El botón pulsado, que se conserva al pasar de un edificio a otro
+        private bool wantCars;      // The button pressed, which is kept when going from one building to another
 
-        private bool placingCars;   // Lo que se elige en este: sin parking subterráneo, siempre peatones
+        private bool placingCars;   // What is chosen in this one: without underground parking, always pedestrians
 
         private List<Door> doors = new List<Door>();
 
@@ -44,7 +44,7 @@ namespace TwoEntrances
             draw ??= new SGModDraw();
             if (bar == null)
             {
-                return; // Recién creada, antes de Setup
+                return; // Just created, before Setup
             }
             bar.Show(true);
             Select(null);
@@ -76,13 +76,13 @@ namespace TwoEntrances
             draw.Clear();
             if (!ReferenceEquals(lot, null) && !Usable(lot))
             {
-                Select(null); // Demolido o en obras mientras se elegía
+                Select(null); // Demolished or under construction while choosing
             }
             if (lot == null && redrawing != null && Usable(redrawing))
             {
                 Select(redrawing);
             }
-            // Con el ratón encima de otro edificio, el clic es para ese y no para los puntos de este.
+            // With the mouse over another building, the click is for that one and not for this one's points.
             bool elsewhere = lot == null || (Raycaster.targetLot != null && Raycaster.targetLot != lot);
             if (lot != null)
             {
@@ -159,7 +159,7 @@ namespace TwoEntrances
             bar.Refresh(T(text), placingCars, canPark, canDoor, canDoor && Portals.Wanted(lot, entrance), entrance != null);
         }
 
-        // La rampa se mueve y el edificio se redibuja. Mientras tanto se puede pinchar otro.
+        // The ramp moves and the building is redrawn. Meanwhile another one can be clicked.
         private void WaitFor(LotUnit moved)
         {
             redrawing = moved;
@@ -259,7 +259,7 @@ namespace TwoEntrances
             return Mathf.Min(Utils.Distance2D(cursor, a), Utils.Distance2D(cursor, b));
         }
 
-        // Pone la puerta del mod donde el edificio no trae ninguna, o la quita si sobra.
+        // Adds the mod's door where the building has none, or removes it if it is not needed.
         public void TogglePortal()
         {
             if (lot == null || !GroundFloorPatch.OneDoor(lot, out Entrance entrance))

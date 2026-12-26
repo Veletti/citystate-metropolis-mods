@@ -8,24 +8,24 @@ using UnityEngine;
 
 namespace TwoEntrances
 {
-    // Un sitio donde puede ir la rampa del parking.
+    // A place where the parking ramp can go.
     public class Ramp
     {
-        public int side;            // 0 calle actual de la parcela, 1 fondo, 2 y 3 costados
+        public int side;            // 0 the lot's current street, 1 back, 2 and 3 sides
 
-        public int x;               // Columna, contada ya desde esa calle
+        public int x;               // Column, already counted from that street
 
-        public Vector3 edge;        // Borde de la parcela, junto a la calle
+        public Vector3 edge;        // Edge of the lot, next to the street
 
-        public Vector3 building;    // Primera casilla de edificio que encuentra el coche
+        public Vector3 building;    // First building cell the car meets
     }
 
-    // El juego solo sabe meter coches por la calle a la que mira la parcela. Para llevar la rampa a otra calle se gira la
-    // parcela: las mismas casillas y los mismos bloques, contados desde la calle nueva. El edificio no se mueve.
-    // Como es una parcela normal del juego, se guarda con la partida y sigue funcionando sin el mod.
+    // The game can only bring cars in from the street the lot faces. To move the ramp to another street the lot is
+    // rotated: the same cells and the same blocks, counted from the new street. The building does not move.
+    // As it is a normal game lot, it is saved with the city and keeps working without the mod.
     public static class Ramps
     {
-        private static readonly Dictionary<int, float> working = new Dictionary<int, float>(); // Hasta cuándo, como mucho
+        private static readonly Dictionary<int, float> working = new Dictionary<int, float>(); // Until when, at most
 
         private static readonly MethodInfo UpdateBitwise = AccessTools.Method(typeof(LotParking), "UpdateBitwise");
 
@@ -50,7 +50,7 @@ namespace TwoEntrances
             working.Remove(lot.data.lotIndex);
         }
 
-        // ---------- Sitios posibles ----------
+        // ---------- Possible places ----------
 
         public static List<Ramp> Possible(LotUnit lot)
         {
@@ -97,7 +97,7 @@ namespace TwoEntrances
             return ramps;
         }
 
-        // La prueba de LotParking.MeetsRoad, hacia cualquier lado.
+        // The LotParking.MeetsRoad test, towards any side.
         private static bool TouchesStreet(Vector3 tile, Vector3 outward)
         {
             for (float reach = 1f; reach <= 4f; reach += 1.5f)
@@ -111,7 +111,7 @@ namespace TwoEntrances
             return false;
         }
 
-        // De la calle de ese lado hacia dentro, con el largo de una casilla.
+        // From the street of that side inwards, one cell long.
         internal static Vector3 Inward(LotData data, int side)
         {
             switch (side)
@@ -123,7 +123,7 @@ namespace TwoEntrances
             }
         }
 
-        // La casilla (x, z) contada desde la calle de ese lado.
+        // Cell (x, z) counted from the street of that side.
         private static LotTile TileFrom(LotUnit lot, int side, int x, int z)
         {
             (int oldX, int oldZ) = Before(side, x, z, lot.data.xSize, lot.data.zSize);
@@ -152,9 +152,9 @@ namespace TwoEntrances
             }
         }
 
-        // ---------- Girar la parcela ----------
+        // ---------- Rotating the lot ----------
 
-        // La parcela pasa a mirar a la calle de ese lado. Solo cambia cómo se cuentan las casillas.
+        // The lot now faces the street of that side. Only the way the cells are counted changes.
         internal static void Turn(LotData data, int side)
         {
             if (side == 0)
@@ -165,7 +165,7 @@ namespace TwoEntrances
             int zSize = data.zSize;
             Vector3 moveX = side == 1 ? -data.moveX : side == 2 ? -data.moveZ : data.moveZ;
             Vector3 moveZ = Inward(data, side);
-            // Cada pieza guarda su giro respecto a la parcela: se compensa para que siga mirando a donde miraba.
+            // Each block stores its rotation relative to the lot: it is compensated so it keeps facing where it did.
             int quarters = side == 1 ? 2 : Mathf.RoundToInt(Vector3.SignedAngle(Flat(data.moveX), Flat(moveX), Vector3.up) / 90f);
 
             LotTile[,] grid = side == 1 ? new LotTile[xSize, zSize] : new LotTile[zSize, xSize];
@@ -216,7 +216,7 @@ namespace TwoEntrances
             return new Vector3(vector.x, 0f, vector.z);
         }
 
-        // ---------- Mover la rampa ----------
+        // ---------- Moving the ramp ----------
 
         public static bool Move(LotUnit lot, Ramp ramp)
         {
@@ -236,13 +236,13 @@ namespace TwoEntrances
             {
                 return true;
             }
-            // Sin calle no hay rampa: todo como estaba.
+            // Without a street there is no ramp: everything as it was.
             entrance.carX = ramp.side == 0 ? before : column;
             Apply(lot, entrance, Back(ramp.side), undo: true);
             return false;
         }
 
-        // Quita lo elegido para este edificio y lo deja mirando a su calle de siempre.
+        // Removes what was chosen for this building and leaves it facing its usual street.
         public static void Reset(LotUnit lot, Entrance entrance)
         {
             int side = entrance.home == Vector3.zero ? 0 : SideFacing(lot.data, entrance.home);
@@ -257,7 +257,7 @@ namespace TwoEntrances
             }
         }
 
-        // El jugador ha elegido por dónde entran los peatones: camino hasta esa puerta, y ventanas en las demás.
+        // The player has chosen where pedestrians go in: a path to that door, and windows on the others.
         public static void DrawDoor(LotUnit lot)
         {
             Entrance entrance = Entrances.Get(lot);
@@ -265,31 +265,31 @@ namespace TwoEntrances
             {
                 if (entrance.carX < 0)
                 {
-                    entrance.carX = lot.data.entranceX.Item1; // La rampa se queda donde está
+                    entrance.carX = lot.data.entranceX.Item1; // The ramp stays where it is
                 }
                 Apply(lot, entrance, 0);
                 return;
             }
-            // Con aparcamiento en superficie no se toca su trazado.
+            // With surface parking, its layout is not touched.
             List<Vector3> paved = Paved(lot.data);
             PavePath(lot);
             ClearTrees(lot, paved);
             StartRedraw(lot, dig: false);
         }
 
-        // Al cargar la ciudad, el juego dibuja los edificios antes de que el mod sepa qué puerta tienen.
+        // When the city loads, the game draws the buildings before the mod knows which door they have.
         public static void ShowDoor(LotUnit lot)
         {
             Entrance entrance = Entrances.Get(lot);
             if (entrance != null && entrance.walkSide >= 0 && lot.data.state == LotState.Built && !lot.isHouse && !Working(lot))
             {
-                PavePath(lot); // En las ciudades guardadas con versiones anteriores, el camino podía cortarse
+                PavePath(lot); // In cities saved with earlier versions, the path could be cut
                 ClearWay.Of(lot)?.ClearTrees();
                 StartRedraw(lot, dig: false);
             }
         }
 
-        // El jugador ha aplicado un rediseño: el juego acaba de repartir el suelo de nuevo, y aún no lo ha dibujado.
+        // The player has applied a redesign: the game has just laid out the ground again, and has not drawn it yet.
         public static void Redesigned(LotUnit lot)
         {
             if (Entrances.Get(lot) != null)
@@ -299,7 +299,7 @@ namespace TwoEntrances
             }
         }
 
-        // El juego puede rehacer la parcela (al rediseñarla, por ejemplo) y volver a contarla desde la calle original.
+        // The game can rebuild the lot (when redesigning it, for example) and count it from the original street again.
         public static void Follow(LotUnit lot)
         {
             try
@@ -321,7 +321,7 @@ namespace TwoEntrances
             }
             if (entrance.front == Vector3.zero)
             {
-                Entrances.Remember(lot, entrance); // Guardado con la versión 0.1
+                Entrances.Remember(lot, entrance); // Saved with version 0.1
             }
             int side = SideFacing(lot.data, entrance.front);
             if (side != 0)
@@ -345,7 +345,7 @@ namespace TwoEntrances
             {
                 ClearTrees(lot);
             }
-            // Al ampliar el edificio, el juego vuelve a repartir el suelo y puede borrar el camino.
+            // When the building is extended, the game lays out the ground again and may erase the path.
             if (entrance.walkSide >= 0 && !lot.isHouse && !Working(lot) && PavePath(lot))
             {
                 ClearWay.Of(lot)?.ClearTrees();
@@ -374,7 +374,7 @@ namespace TwoEntrances
             return best;
         }
 
-        // Al llevarse los coches a otra calle, los vecinos se quedan con la puerta que ya tenían.
+        // When the cars move to another street, residents keep the door they already had.
         private static void KeepPeople(LotUnit lot, Entrance entrance)
         {
             if (entrance.walkSide >= 0)
@@ -396,7 +396,7 @@ namespace TwoEntrances
             }
         }
 
-        // Los mismos pasos que da el juego al rediseñar una parcela ya construida, sin tocar plantas ni vecinos.
+        // The same steps the game takes when redesigning a built lot, without touching floors or residents.
         private static bool Apply(LotUnit lot, Entrance entrance, int side, bool undo = false)
         {
             LotData data = lot.data;
@@ -416,7 +416,7 @@ namespace TwoEntrances
             }
             Entrances.Forget();
             float height = data.height;
-            lot.DesignParking(); // Las piezas de la entrada las pone el redibujado
+            lot.DesignParking(); // The entrance blocks are placed by the redraw
             data.height = height;
             PavePath(lot);
             bool street = LotManager._.LookForNewRoadAccess(lot);
@@ -424,7 +424,7 @@ namespace TwoEntrances
             {
                 if (side != 0 && !undo)
                 {
-                    return false; // Quien llama lo deshace, y entonces se redibuja
+                    return false; // Whoever calls undoes it, and then it is redrawn
                 }
                 RoadManager._.GetRoadAndPercentAccessToLot(lot);
             }
@@ -460,8 +460,8 @@ namespace TwoEntrances
             return tile.type >= (byte)TileType.ParkingSlot && tile.type <= (byte)TileType.WalkingAccess;
         }
 
-        // El juego pone el camino hasta la puerta que él elige: aquí, hasta la del jugador. Las plazas de aparcamiento que
-        // quedan justo delante dejan de serlo; los carriles se respetan, porque llevan a las demás. Dice si ha cambiado algo.
+        // The game makes the path to the door it chooses: here, to the player's. Parking spaces right in front of it stop
+        // being spaces; the lanes are kept, because they lead to the others. Tells whether anything changed.
         private static bool PavePath(LotUnit lot)
         {
             Door door = Entrances.GetDoor(lot);
@@ -483,7 +483,7 @@ namespace TwoEntrances
             return changed;
         }
 
-        // Las casillas entre la puerta y la calle. Locate ya ha comprobado que no hay edificio por medio.
+        // The cells between the door and the street. Locate has already checked there is no building in between.
         internal static bool OnPath(Door door, int x, int z)
         {
             switch (door.side)
@@ -497,8 +497,8 @@ namespace TwoEntrances
 
         private static IEnumerator Redraw(LotUnit lot, int index, bool dig)
         {
-            // El juego redibuja los edificios de uno en uno. Si mientras se espera el turno este se derriba o entra en obras, no hay
-            // nada que dibujar, y pedirlo dejaría la cola del juego parada para todos.
+            // The game redraws buildings one by one. If this one is demolished or goes under construction while waiting its turn, there is
+            // nothing to draw, and asking for it would leave the game's queue stuck for everyone.
             while (Rebuilding(Census._))
             {
                 yield return null;
@@ -516,7 +516,7 @@ namespace TwoEntrances
             working.Remove(index);
         }
 
-        // Como LotUnit.TerraformUnderParkingLot: baja el terreno que asome por encima del suelo nuevo.
+        // Like LotUnit.TerraformUnderParkingLot: lowers the terrain that sticks out above the new ground.
         private static IEnumerator Dig(LotUnit lot)
         {
             yield return (IEnumerator)CombineParking.Invoke(lot, null);
@@ -546,16 +546,16 @@ namespace TwoEntrances
             }
             if (lot == null)
             {
-                yield break; // Demolido mientras tanto
+                yield break; // Demolished in the meantime
             }
             collider.enabled = true;
             LotParking.DigUnderBentEdges(new List<LotUnit> { lot });
             WipeMeshData.Invoke(lot, new object[] { lot.parkingParent });
         }
 
-        // ---------- Árboles ----------
+        // ---------- Trees ----------
 
-        // Quita los árboles plantados sobre la rampa, y sobre los caminos que no estaban antes.
+        // Removes the trees planted on the ramp, and on the paths that were not there before.
         public static void ClearTrees(LotUnit lot, List<Vector3> pavedBefore = null)
         {
             ClearWay.Of(lot)?.ClearTrees();
@@ -588,7 +588,7 @@ namespace TwoEntrances
             }
         }
 
-        // El árbol plantado en la celda de este punto, y dónde está de verdad.
+        // The tree planted in this point's cell, and where it really is.
         internal static bool TreeAt(Vector3 point, out Vector3 tree)
         {
             tree = default;
@@ -610,7 +610,7 @@ namespace TwoEntrances
             {
                 return;
             }
-            // La celda de los árboles no coincide con la casilla: se respetan los que están fuera.
+            // The tree cell does not match the lot cell: the ones outside are left alone.
             Vector3 offset = new Vector3(tree.x - tile.position.x, 0f, tree.z - tile.position.z);
             float reach = 0.7f * LotManager._.cellSize;
             if (Mathf.Abs(Vector3.Dot(offset, Flat(lot.data.moveX).normalized)) < reach
@@ -620,7 +620,7 @@ namespace TwoEntrances
             }
         }
 
-        // Donde estaba la rampa vuelve a haber jardín, y el juego solo planta al construir.
+        // Where the ramp was there is garden again, and the game only plants when building.
         private static void PlantTrees(LotUnit lot, List<Vector3> paved)
         {
             foreach (Vector3 position in paved)

@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace TwoEntrances
 {
-    // Los botones de la herramienta, dentro del cajón de mods de la barra de zonas, a la derecha del botón del mod.
+    // The tool's buttons, inside the mods drawer of the zoning bar, to the right of the mod's button.
     public class EntranceBar
     {
         private const float HelpWidth = 700f;
@@ -24,11 +24,11 @@ namespace TwoEntrances
 
         private readonly Button reset;
 
-        private readonly RectTransform helpBox; // Aparte, para que la cuadrícula de botones no lo encoja
+        private readonly RectTransform helpBox; // Separate, so the button grid does not shrink it
 
         private readonly TextMeshProUGUI help;
 
-        private readonly GameObject frame; // El mismo marco con el que el juego señala el botón elegido
+        private readonly GameObject frame; // The same frame the game uses to mark the chosen button
 
         public EntranceBar(string folder, EntranceTool tool)
         {
@@ -58,8 +58,8 @@ namespace TwoEntrances
             frame.SetActive(visible);
         }
 
-        // cars: se están eligiendo los puntos del parking. canPark: este edificio admite rampa. canDoor: tiene un punto de peatones
-        // elegido. hasDoor: lleva la puerta del mod.
+        // cars: the parking points are being chosen. canPark: this building allows a ramp. canDoor: it has a pedestrian point
+        // chosen. hasDoor: it has the mod's door.
         public void Refresh(string text, bool cars, bool canPark, bool canDoor, bool hasDoor, bool canReset)
         {
             Enable(parking, canPark);
@@ -70,7 +70,7 @@ namespace TwoEntrances
             frame.transform.SetParent((cars ? parking : people).transform, false);
             frame.transform.localScale = Vector3.one * (grid.cellSize.x / 128f);
             help.text = text;
-            // Detrás de los botones que haya, también los de otros mods.
+            // After whatever buttons there are, including those of other mods.
             int buttons = 0;
             foreach (Transform child in menu)
             {

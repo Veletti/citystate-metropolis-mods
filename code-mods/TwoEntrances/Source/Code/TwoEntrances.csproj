@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Compilar:  dotnet build -c Release
-       Si el juego está en otra carpeta:  dotnet build -c Release -p:ManagedDir="...\Citystate Metropolis_Data\Managed" -->
+  <!-- Build:  dotnet build -c Release
+       If the game is in another folder:  dotnet build -c Release -p:ManagedDir="...\Citystate Metropolis_Data\Managed" -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>9.0</LangVersion>
@@ -11,8 +11,8 @@
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <GenerateDependencyFile>false</GenerateDependencyFile>
   </PropertyGroup>
-  <!-- Se compila contra las mismas bibliotecas que trae el juego, también las de .NET: los cambios de Harmony que editan
-       instrucciones usan tipos (ILGenerator, Label) que la referencia normal de netstandard no ofrece. -->
+  <!-- Built against the same libraries that come with the game, including the .NET ones: the Harmony changes that edit
+       instructions use types (ILGenerator, Label) that the normal netstandard reference does not offer. -->
   <PropertyGroup>
     <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
     <NoStdLib>true</NoStdLib>

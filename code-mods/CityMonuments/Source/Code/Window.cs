@@ -6,7 +6,7 @@ using UnityEngine.UI;
 
 namespace CityMonuments
 {
-    // El botón de la barra de abajo y la ventana que abre: monumentos para colocar y visitas de los que ya están puestos.
+    // The button of the bottom bar and the window it opens: monuments to place and visits of the ones already placed.
     public class MonumentsWindow : MonoBehaviour
     {
         private const float Width = 1180f;
@@ -23,7 +23,7 @@ namespace CityMonuments
         private TextMeshProUGUI summary;
         private int shown;
         private int tab;
-        private bool editing; // Solo así sale "Quitar": al lado de "Colocar" se pulsaba sin querer
+        private bool editing; // "Remove" only shows this way: next to "Place" it was pressed by accident
         private Chart chart;
         private int months;
         private float nextRefresh;
@@ -37,8 +37,8 @@ namespace CityMonuments
         {
             icon = LoadIcon(Path.Combine(folder, "bar.png"));
             iconOpen = LoadIcon(Path.Combine(folder, "bar_open.png"));
-            // El hueco oscuro de la barra es un botón del juego, "Gov", que hoy no hace nada. Se usa solo mientras siga así:
-            // si una actualización le da trabajo, el botón del mod se va al cajón de mods de la barra de ocio.
+            // The dark slot of the bar is a button of the game, "Gov", which does nothing today. It is used only while that is the case:
+            // if an update gives it a job, the mod's button moves to the mods drawer of the recreation bar.
             Transform slot = ToolManager._.toolsSpriteGroup.transform.Find("Gov");
             if (slot != null && slot.gameObject.activeSelf && slot.TryGetComponent(out Button button) && slot.TryGetComponent(out Image image)
                 && button.onClick.GetPersistentEventCount() == 0 && !(slot.TryGetComponent(out ToolTipTrigger tip) && tip.enabled))
@@ -59,7 +59,7 @@ namespace CityMonuments
             }
         }
 
-        // Como los del juego: 112 x 112 y sin versiones reducidas, para que se vea nítido.
+        // Like the game's: 112 x 112 and without reduced versions, so it looks sharp.
         private static Sprite LoadIcon(string file)
         {
             Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
@@ -152,7 +152,7 @@ namespace CityMonuments
             Reopen();
         }
 
-        // Rehace la pestaña sin que la lista salte al principio.
+        // Rebuilds the tab without the list jumping to the top.
         private void Reopen()
         {
             float scroll = window.GetComponentInChildren<ScrollRect>().verticalNormalizedPosition;
@@ -189,7 +189,7 @@ namespace CityMonuments
             return string.IsNullOrEmpty(type.source) ? type.entry.name : type.entry.name + "\n<size=75%>" + SGModUIResources.Grey + type.source + "</color></size>";
         }
 
-        // Los objetos de otros mods que no se han reconocido, por si alguno es un monumento.
+        // The objects from other mods that were not recognized, in case one is a monument.
         private void BuildOthers(RectTransform rows)
         {
             SGModUIResources kit = SGModUIResources._;
@@ -251,7 +251,7 @@ namespace CityMonuments
             SGModUIResources._.CreateLabel(row, text, 16f, 0f, RowWidth - 32f, RowHeight, 28f, TextAlignmentOptions.MidlineLeft, true);
         }
 
-        // La miniatura que el juego ya ha hecho para su lista de objetos.
+        // The thumbnail the game has already made for its list of objects.
         private static Sprite Picture(int propIndex)
         {
             Transform button = MainInterface._.propsUIRectTransform.Find("prop_" + propIndex);
@@ -263,10 +263,10 @@ namespace CityMonuments
             SGModUIResources.CloseWindow(window.gameObject, Closed);
             ToolManager tools = ToolManager._;
             tools.CloseTools();
-            tools.placementMode = 0; // De uno en uno: el juego recuerda si antes se plantaban en grupo o en fila
+            tools.placementMode = 0; // One at a time: the game remembers whether they were last placed in a group or in a row
             tools.drawingRow = false;
-            // La herramienta de colocar está dentro del menú de ocio y solo funciona con él abierto:
-            // se abre por su pestaña de objetos y se pulsa el botón del monumento, como lo haría el jugador.
+            // The placing tool is inside the recreation menu and only works while it is open:
+            // it is opened by its props tab and the monument's button is pressed, as the player would do.
             tools.lastLeisureButton = tools.leisureParent.transform.Find("Props").GetComponent<Button>();
             tools.SwitchTool("Recreation");
             Transform button = MainInterface._.propsUIRectTransform.Find("prop_" + propIndex);

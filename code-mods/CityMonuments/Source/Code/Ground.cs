@@ -4,21 +4,21 @@ using UnityEngine;
 
 namespace CityMonuments
 {
-    // Mira la malla de un monumento y averigua por dónde se puede andar a su alrededor y desde dónde se le puede mirar.
-    // Todo en metros y en el espacio del propio modelo (x, z), una sola vez por modelo.
+    // Looks at a monument's mesh and works out where people can walk around it and where they can look at it from.
+    // Everything in meters and in the model's own space (x, z), only once per model.
     public class Ground
     {
         public struct Spot
         {
-            public Vector3 position; // y = altura del suelo del modelo en ese punto (0 fuera de él)
-            public float yaw;        // Hacia el monumento
-            public bool inside;      // Dentro de la huella: en su plaza o jardín
+            public Vector3 position; // y = height of the model's ground at that point (0 outside it)
+            public float yaw;        // Towards the monument
+            public bool inside;      // Inside the footprint: in its plaza or garden
         }
 
         private const float Cell = 0.5f;
-        private const float Margin = 4f;       // Cuánto se mira por fuera de la huella
-        private const float StepHeight = 0.45f; // Por debajo de esto es suelo; por encima, obstáculo
-        private const float HeadHeight = 2f;    // Lo que queda por encima no estorba: se pasa por debajo de un arco
+        private const float Margin = 4f;       // How far to look outside the footprint
+        private const float StepHeight = 0.45f; // Below this it is ground; above it, an obstacle
+        private const float HeadHeight = 2f;    // Whatever is higher is not in the way: people walk under an arch
         private const float Spacing = 1.4f;
         private const float FarthestView = 16f;
         private const float Outside = 1.5f;
@@ -30,11 +30,11 @@ namespace CityMonuments
         private readonly int depth;
         private readonly float left;
         private readonly float back;
-        private readonly bool[] blocked; // Hay algo a la altura de una persona
-        private readonly bool[] walkable; // Se llega desde fuera
+        private readonly bool[] blocked; // There is something at the height of a person
+        private readonly bool[] walkable; // Can be reached from outside
         private readonly float[] floor;
 
-        // inner: hasta cuántos metros por dentro del borde se puede estar (para jardines con agua). Negativo: sin límite.
+        // inner: how many meters inside the edge people may stand (for gardens with water). Negative: no limit.
         public Ground(Vector3[] vertices, int[] triangles, Rect footprint, float inner, int most)
         {
             this.footprint = footprint;
@@ -65,7 +65,7 @@ namespace CityMonuments
             return new Vector2(left + (cell % width + 0.5f) * Cell, back + (cell / width + 0.5f) * Cell);
         }
 
-        // Reparte puntos por el triángulo, más juntos que las casillas, y anota si estorban o son suelo.
+        // Spreads points over the triangle, closer together than the cells, and notes whether they are an obstacle or ground.
         private void Mark(Vector3 a, Vector3 b, Vector3 c)
         {
             if (Mathf.Min(a.y, Mathf.Min(b.y, c.y)) > HeadHeight || Mathf.Max(a.y, Mathf.Max(b.y, c.y)) < 0f)
@@ -96,7 +96,7 @@ namespace CityMonuments
             }
         }
 
-        // Desde el borde de fuera hacia dentro: lo que no se alcanza es el interior del edificio.
+        // From the outer edge inwards: what cannot be reached is the inside of the building.
         private void Flood()
         {
             Queue<int> queue = new Queue<int>();
@@ -132,7 +132,7 @@ namespace CityMonuments
             }
         }
 
-        // Hay un obstáculo a menos de estas casillas: una persona ocupa más que un punto.
+        // There is an obstacle within this many cells: a person takes up more than a point.
         private bool Near(int cell, int reach)
         {
             int column = cell % width;
@@ -175,7 +175,7 @@ namespace CityMonuments
                     open.Add(cell);
                 }
             }
-            // Siempre el mismo reparto para el mismo modelo.
+            // Always the same layout for the same model.
             System.Random random = new System.Random(open.Count);
             for (int i = open.Count - 1; i > 0; i--)
             {
@@ -238,7 +238,7 @@ namespace CityMonuments
             return found;
         }
 
-        // Se puede ir en línea recta sin atravesar nada (puntos en el espacio del modelo).
+        // Can be walked in a straight line without going through anything (points in the model's space).
         public bool Clear(Vector3 from, Vector3 to)
         {
             Vector2 a = new Vector2(from.x, from.z);
@@ -256,7 +256,7 @@ namespace CityMonuments
             return true;
         }
 
-        // Puntos junto al borde de la huella, metro y pico hacia fuera, para buscar qué calles pasan cerca. Cuatro listas: una por lado.
+        // Points along the edge of the footprint, just over a meter outwards, to find which streets are close. Four lists: one per side.
         public List<Vector3>[] Edges()
         {
             List<Vector3>[] sides = new List<Vector3>[4];
@@ -277,7 +277,7 @@ namespace CityMonuments
             return sides;
         }
 
-        // Para las pruebas de fuera del juego: 0 libre, 1 obstáculo, 2 interior.
+        // For the tests outside the game: 0 free, 1 obstacle, 2 inside.
         public byte[] Map(out int columns, out int rows, out Vector2 corner)
         {
             columns = width;

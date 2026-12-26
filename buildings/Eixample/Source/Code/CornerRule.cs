@@ -1,13 +1,13 @@
 namespace EixampleCorners
 {
-    // Reglas puras, sin Unity, para poder probarlas fuera del juego.
+    // Pure rules, without Unity, so they can be tested outside the game.
     internal static class CornerRule
     {
         internal const byte ShapeL = 1;
 
-        // Lados libres de una L según su giro. Sale de LotBuilding.bitwiseData, donde los bits de lado libre son
-        // 1 = +Z, 2 = +X, 4 = -Z, 8 = -X:  3 -> giro 0,  6 -> giro 3,  12 -> giro 2,  9 -> giro 1.
-        // sideX y sideZ son +1 o -1 sobre los ejes de la parcela (data.moveX y data.moveZ).
+        // Free sides of an L by its turn. Taken from LotBuilding.bitwiseData, where the free side bits are
+        // 1 = +Z, 2 = +X, 4 = -Z, 8 = -X:  3 -> turn 0,  6 -> turn 3,  12 -> turn 2,  9 -> turn 1.
+        // sideX and sideZ are +1 or -1 along the lot's axes (data.moveX and data.moveZ).
         internal static bool OpenSides(byte rotation, out int sideX, out int sideZ)
         {
             switch (rotation)
@@ -20,8 +20,8 @@ namespace EixampleCorners
             }
         }
 
-        // L con chaflán en los sub-sets pares, L recta en los impares. Las parejas (0,1) planta baja, (2,3) y (4,5)
-        // plantas y (6,7) tejado no mezclan nunca unas funciones con otras.
+        // Chamfered L in the even sub-sets, square L in the odd ones. The pairs (0,1) ground floor, (2,3) and (4,5)
+        // floors and (6,7) roof never mix one role with another.
         internal static byte SubSet(byte chosen, bool straight)
         {
             return (byte)((chosen & ~1) | (straight ? 1 : 0));

@@ -4,34 +4,34 @@ using UnityEngine;
 
 namespace CityMonuments
 {
-    // Encaja un monumento en los puntos de la calle de los que salen las parcelas: la fachada en la línea de los edificios
-    // y una esquina en un punto. Así la parcela de al lado empieza justo donde acaba el monumento.
+    // Snaps a monument to the street points that lots start from: the facade on the building line
+    // and a corner on a point. That way the next lot starts right where the monument ends.
     public static class Snap
     {
         public struct Anchor
         {
             public Vector3 position;
-            public Vector3 along;  // A lo largo de la calle
-            public Vector3 inward; // Hacia dentro de la manzana
+            public Vector3 along;  // Along the street
+            public Vector3 inward; // Into the block
         }
 
-        // Lo que mide el monumento desde su centro, tal como va a quedar: hacia la calle y hacia cada lado.
+        // The monument's size from its center, as it will be placed: towards the street and towards each side.
         public struct Size
         {
             public float front;
-            public float left;  // Con la calle delante, hacia la izquierda de quien mira desde dentro de la manzana
+            public float left;  // Facing the street, to the left of someone looking from inside the block
             public float right;
         }
 
-        private const float Pull = 14f;     // A esta distancia del cursor, el monumento salta a su sitio
-        private const float Skew = 3.5f;    // En una curva, la otra esquina no cae exacta en un punto
+        private const float Pull = 14f;     // Within this distance of the cursor, the monument jumps into place
+        private const float Skew = 3.5f;    // On a curve, the other corner does not fall exactly on a point
         private const float Bulge = 4f;
-        private const float Shrink = 0.4f;  // Tocar la acera o al vecino no es pisarlos
-        private const int MostRings = 50;   // Los que tiene el juego
+        private const float Shrink = 0.4f;  // Touching the sidewalk or the neighbor is not overlapping them
+        private const int MostRings = 50;   // The ones the game has
 
         private static readonly List<Anchor> anchors = new List<Anchor>();
 
-        // El monumento que se está colocando está encajado en la calle.
+        // The monument being placed is snapped to the street.
         public static bool Active { get; private set; }
 
         public static void Release()
@@ -47,11 +47,11 @@ namespace CityMonuments
             placement.extents = extents;
         }
 
-        // rotation: lo que ha girado el jugador. Elige qué lado da a la calle, de 90 en 90 grados.
+        // rotation: how much the player has turned it. Chooses which side faces the street, in steps of 90 degrees.
         public static bool Place(Bounds footprint, float front, float rotation, ref Vector3 cursor, out float turn)
         {
             float quarter = Mathf.Round(rotation / 90f) * 90f;
-            float toStreet = front - quarter; // En el espacio del monumento
+            float toStreet = front - quarter; // In the monument's space
             Size size = new Size
             {
                 front = PropTool.Reach(footprint, toStreet),
@@ -109,7 +109,7 @@ namespace CityMonuments
                 AddSide(road.zoningPointsLeft);
                 AddSide(road.zoningPointsRight);
             }
-            // Los puntos de las esquinas no saben de qué calle son: valen si siguen la línea de una.
+            // The corner points do not know which street they belong to: they are valid if they follow the line of one.
             int own = anchors.Count;
             foreach (RoadIntersection crossing in RoadManager._.GetGeoFilteredIntersections(radius))
             {
@@ -142,7 +142,7 @@ namespace CityMonuments
                 }
                 foreach (BezierPoint point in points)
                 {
-                    if (point.code == (byte)LotCode.Green || Flat(point.position - center).sqrMagnitude > limit) // Verde: el juego no deja usarlo
+                    if (point.code == (byte)LotCode.Green || Flat(point.position - center).sqrMagnitude > limit) // Green: the game does not allow using it
                     {
                         continue;
                     }
@@ -153,7 +153,7 @@ namespace CityMonuments
             }
         }
 
-        // De todas las maneras de poner una esquina en un punto, la más cercana al cursor.
+        // Of all the ways to put a corner on a point, the one closest to the cursor.
         public static bool Find(List<Anchor> anchors, Vector3 cursor, Size size, out Vector3 position, out Vector3 inward, out Vector3 corner, out Vector3 other)
         {
             position = inward = corner = other = Vector3.zero;
@@ -161,7 +161,7 @@ namespace CityMonuments
             float nearest = Pull;
             foreach (Anchor anchor in anchors)
             {
-                for (int side = -1; side <= 1; side += 2) // Hacia qué lado se extiende el monumento desde esta esquina
+                for (int side = -1; side <= 1; side += 2) // Which way the monument extends from this corner
                 {
                     Vector3 along = anchor.along * side;
                     Vector3 rough = Center(anchor.position, along, anchor.inward, side, 0f, size);
@@ -169,7 +169,7 @@ namespace CityMonuments
                     {
                         continue;
                     }
-                    // La otra esquina, en el punto que toque: en una calle curva la fachada va de punto a punto.
+                    // The other corner, on whichever point fits: on a curved street the facade goes from point to point.
                     float best = Skew;
                     Vector3 end = anchor.position + along * width;
                     foreach (Anchor candidate in anchors)
@@ -184,7 +184,7 @@ namespace CityMonuments
                     }
                     along = Flat(end - anchor.position).normalized;
                     Vector3 into = Vector3.Cross(along, Vector3.up) * side;
-                    // Si la acera hace barriga entre las dos esquinas, el monumento se retira lo justo.
+                    // If the sidewalk bulges between the two corners, the monument moves back just enough.
                     float back = 0f;
                     foreach (Anchor between in anchors)
                     {
@@ -213,7 +213,7 @@ namespace CityMonuments
 
         private static Vector3 Center(Vector3 corner, Vector3 along, Vector3 inward, int side, float back, Size size)
         {
-            // "along" con side 1 va hacia la izquierda de quien mira a la calle desde dentro.
+            // "along" with side 1 goes to the left of someone looking at the street from inside.
             return corner + along * (side > 0 ? size.right : size.left) + inward * (size.front + back);
         }
 
@@ -223,8 +223,8 @@ namespace CityMonuments
         }
     }
 
-    // El juego ya encaja los objetos en los caminos de los parques. Si no hay ninguno cerca, los monumentos encajan en la calle.
-    // Con Mayús pulsada, libre.
+    // The game already snaps objects to park paths. If there are none close, monuments snap to the street.
+    // With Shift held down, free.
     [HarmonyPatch(typeof(PropTool), "SnapToPaths")]
     internal static class SnapPatch
     {

@@ -1,30 +1,30 @@
-"""Genera SOLO la Moderna Blanca (clase alta) de HouseFamiliar, con las ventanas en la franja que el juego enciende.
+"""Generates ONLY the Moderna Blanca (white modern house, upper class) of HouseFamiliar, with the windows in the strip the game lights.
 
-Uso:  blender.exe -b --factory-startup --python-exit-code 1 --python generar_moderna.py -- <carpeta de salida>
-Escribe moderna.fbx, moderna_albedo/normal/mask/tint.png y vistas de prueba en <salida>/vistas.
-No genera ninguna otra casa, no toca los JSON, no compila y no publica nada.
+Use:  blender.exe -b --factory-startup --python-exit-code 1 --python generar_moderna.py -- <output folder>
+Writes moderna.fbx, moderna_albedo/normal/mask/tint.png and test views in <output>/vistas.
+It generates no other house, does not touch the JSON files, and does not build or publish anything.
 
-Atlas (V = 0 abajo): el cuadrante U 0,5-1 / V 0-0,5 queda reservado al cristal de las ventanas.
+Atlas (V = 0 at the bottom): the U 0.5-1 / V 0-0.5 quadrant is reserved for the window glass.
 """
 import math, os, struct, sys, zlib
 import bpy
 import numpy as np
 
 SALIDA = sys.argv[sys.argv.index("--") + 1]
-M = 3.0                     # media celda (cuadricula de 6 m)
-H = 3.0                     # altura de planta
+M = 3.0                     # half a cell (6 m grid)
+H = 3.0                     # floor height
 ALTO = 9.0
-CEL, PAD, N = 512, 16, 4    # atlas de 4 x 4 casillas de 512 px
+CEL, PAD, N = 512, 16, 4    # atlas of 4 x 4 squares of 512 px
 UTIL = CEL - 2 * PAD
 LADOS = {"I": "W", "L": "WS", "H": "WE", "U": "WSN", "O": ""}
 EJES = {"W": ((-1, 0), (0, -1)), "S": ((0, -1), (1, 0)), "E": ((1, 0), (0, 1)), "N": ((0, 1), (-1, 0))}
 GIRO = {"S": 0, "E": 90, "N": 180, "W": 270}
-IZQ = {"W": "N", "S": "W", "E": "S", "N": "E"}      # lado que toca el extremo izquierdo (u = -3)
+IZQ = {"W": "N", "S": "W", "E": "S", "N": "E"}      # side touched by the left end (u = -3)
 DER = {v: k for k, v in IZQ.items()}
 
-# ------------------------------------------------------------------ TEXTURAS
+# ------------------------------------------------------------------ TEXTURES
 rng = np.random.default_rng(7)
-YY, XX = np.mgrid[0:UTIL, 0:UTIL]            # fila 0 = abajo
+YY, XX = np.mgrid[0:UTIL, 0:UTIL]            # row 0 = bottom
 
 
 def ruido(escala, fuerza):
@@ -169,20 +169,20 @@ def png(ruta, a):
         f.write(b"\x89PNG\r\n\x1a\n" + tr(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 6, 0, 0, 0)) + tr(b"IDAT", zlib.compress(filas, 6)) + tr(b"IEND", b""))
 
 
-# Casilla de cada textura (columna + 4 * fila). Las casillas 2, 3, 6 y 7 son el cuadrante de ventanas: no se usan.
+# Square of each texture (column + 4 * row). Squares 2, 3, 6 and 7 are the window quadrant: not used.
 CASILLA = {"muro": 0, "base": 1, "madera": 4, "garaje": 5, "tejado": 8, "ribete": 9, "puerta": 10, "suelo": 11, "metal": 12, "baranda": 13, "tierra": 14}
-LUZ = (.5688, .0117, .7334, .2363)      # cristal que enciende el juego en clase alta (u0, v0, u1, v1), medido en su plantilla
-MARCO, BORDE = (34, 35, 37), .03        # color y ancho del marco de la ventana (parte de cada hoja)
+LUZ = (.5688, .0117, .7334, .2363)      # pane the game lights in upper class (u0, v0, u1, v1), measured in its template
+MARCO, BORDE = (34, 35, 37), .03        # color and width of the window frame (fraction of each leaf)
 
 REPITE = {"muro", "base", "tejado", "piedra", "ribete", "suelo", "metal", "madera", "tierra"}
 def atlas(estilo):
-    texturas("catalan")                  # solo gasta los mismos numeros al azar que antes: el grano no cambia
+    texturas("catalan")                  # only uses up the same random numbers as before: the grain does not change
     tx = texturas(estilo)
     T = CEL * N
     alb = np.full((T, T, 4), 255.0); nor = np.full((T, T, 4), 255.0); mas = np.zeros((T, T, 4)); idx = {}
     nor[..., :2] = 128
     for nombre, (c, h, b, m) in tx.items():
-        if nombre == "ventana": continue  # se dibuja aparte, en la franja de luz
+        if nombre == "ventana": continue  # drawn separately, in the light strip
         i = CASILLA[nombre]
         modo = "wrap" if nombre in REPITE else "edge"
         p = lambda a: np.pad(a, ((PAD, PAD), (PAD, PAD)) + ((0, 0),) * (a.ndim - 2), modo)
@@ -193,7 +193,7 @@ def atlas(estilo):
         alb[s][..., :3] = c; nor[s][..., :3] = n * 127.5 + 127.5
         mas[s][..., 0] = m * 255; mas[s][..., 1] = 255; mas[s][..., 3] = b * 255
         idx[nombre] = ((x + PAD) / T, (y + PAD) / T, UTIL / T, UTIL / T)
-    # Ventanas: marco en todo el cuadrante y un cristal exactamente en LUZ
+    # Windows: frame over the whole quadrant and a pane exactly at LUZ
     z = (slice(0, T // 2), slice(T // 2, T))
     alb[z][..., :3] = MARCO; mas[z] = (0, 255, 0, .35 * 255)
     h = np.full((T, T), 4.0)
@@ -209,11 +209,11 @@ def atlas(estilo):
     idx["ventana"] = (x0 / T - an * BORDE, y0 / T - al * BORDE, an, al)
     base = os.path.join(SALIDA, estilo)
     png(base + "_albedo.png", alb); png(base + "_normal.png", nor); png(base + "_mask.png", mas)
-    png(base + "_tint.png", np.tile(np.array([0, 0, 0, 255.0]), (64, 64, 1)))      # sin tenir: conserva los colores
+    png(base + "_tint.png", np.tile(np.array([0, 0, 0, 255.0]), (64, 64, 1)))      # not tinted: keeps the colors
     return idx
 
 
-# ------------------------------------------------------------------ GEOMETRIA
+# ------------------------------------------------------------------ GEOMETRY
 def cortar(pol, eje, lim, menor):
     out = []
     for i in range(len(pol)):
@@ -238,7 +238,7 @@ class Pieza:
         self.uv += [(x + a * an, y + b * al) for _, (a, b) in limpios]
 
     def losas(self, pts, mts, mat):
-        """Poligono convexo con coordenadas en metros, cortado cada 3 m para repetir la textura."""
+        """Convex polygon with coordinates in meters, cut every 3 m to repeat the texture."""
         a0, a1 = min(m[0] for m in mts), max(m[0] for m in mts); b0, b1 = min(m[1] for m in mts), max(m[1] for m in mts)
         for i in range(math.floor(a0 / 3 + 1e-6), math.ceil(a1 / 3 - 1e-6)):
             for j in range(math.floor(b0 / 3 + 1e-6), math.ceil(b1 / 3 - 1e-6)):
@@ -260,7 +260,7 @@ class Pieza:
         self.cara([self.P(l, u, d, z) for u, z in ((u0, z0), (u1, z0), (u1, z1), (u0, z1))], ((0, 0), (1, 0), (1, 1), (0, 1)), mat)
 
     def quad(self, l, q, mat):
-        """q: 4 puntos (u, d, z); textura a escala por sus lados."""
+        """q: 4 points (u, d, z); texture to scale by its sides."""
         p = [self.P(l, *x) for x in q]
         a, b = min(1, math.dist(p[0], p[1]) / 3), min(1, math.dist(p[1], p[2]) / 3)
         self.cara(p, ((0, 0), (a, 0), (a, b), (0, b)), mat)
@@ -272,14 +272,14 @@ class Pieza:
         for k in caras: self.quad(l, c[k], tapa if tapa and k == "T" else mat)
 
     def banda(self, l, lados, z0, z1, d, mat):
-        """Cornisa corrida, ingletada en las esquinas salientes y con 1 cm de caida."""
+        """Continuous cornice, mitered at the outer corners and with a 1 cm fall."""
         a = -M - (d if IZQ[l] in lados else 0); b = M + (d if DER[l] in lados else 0); zc = z1 - .01
         self.quad(l, ((a, d, z0), (b, d, z0), (b, d, zc), (a, d, zc)), mat)
         self.quad(l, ((a, d, zc), (b, d, zc), (M, 0, z1), (-M, 0, z1)), mat)
         self.quad(l, ((-M, 0, z0), (M, 0, z0), (b, d, z0), (a, d, z0)), mat)
 
     def pared(self, l, huecos, materiales):
-        """Muro con huecos reales. hueco: (u0, u1, z0, z1, imagen, fondo, hojas)."""
+        """Wall with real openings. hueco: (u0, u1, z0, z1, image, depth, leaves)."""
         us = sorted({-M, 0.0, M} | {h[0] for h in huecos} | {h[1] for h in huecos})
         for u0, u1 in zip(us, us[1:]):
             libres = [(0.0, ALTO)]
@@ -315,12 +315,12 @@ class Pieza:
     def tris(self): return sum(len(f) - 2 for f in self.f)
 
 
-# ------------------------------------------------------------------ TEJADOS
+# ------------------------------------------------------------------ ROOFS
 def tejado_teja(p, forma, lejos):
-    """Faldones que suben hacia el interior; todas las piezas coinciden en las juntas."""
+    """Slopes that rise inwards; all the pieces match at the joints."""
     lados = LADOS[forma]; K = .42; vuelo = .45; z = lambda d: ALTO + .12 + K * d
     lo = -M; W0 = -M - vuelo
-    def falda(l, pts):            # pts: (u, distancia al muro)
+    def falda(l, pts):            # pts: (u, distance to the wall)
         q = [Pieza.P(l, u, -d, z(d)) for u, d in pts]
         f = 3 / (3 + vuelo)
         if lejos: p.cara(q, [((u + 3.45) / 6.9, (d + vuelo) / 3.45) for u, d in pts], "tejado")
@@ -328,7 +328,7 @@ def tejado_teja(p, forma, lejos):
     for l in lados:
         izq, der = IZQ[l] in lados, DER[l] in lados
         a = -M - (vuelo if izq else 0); b = M + (vuelo if der else 0)
-        if forma == "U" and l != "W":       # faldones largos con limatesa hacia W
+        if forma == "U" and l != "W":       # long slopes with a hip towards W
             pts = [(a, -vuelo), (b, -vuelo)] + ([(M, 3.0), (0, 3.0)] if izq else [(0, 3.0), (-M, 3.0)])
         elif forma == "U": pts = [(a, -vuelo), (b, -vuelo), (0, 3.0)]
         elif izq and not der: pts = [(a, -vuelo), (b, -vuelo), (M, 3.0), (0, 3.0)]
@@ -339,7 +339,7 @@ def tejado_teja(p, forma, lejos):
             ze = z(-vuelo)
             p.quad(l, ((a, vuelo, ze - .14), (b, vuelo, ze - .14), (b, vuelo, ze), (a, vuelo, ze)), "ribete")
             p.quad(l, ((-M, 0, ze - .14), (M, 0, ze - .14), (b, vuelo, ze - .14), (a, vuelo, ze - .14)), "madera")
-    for l in "WSEN":                        # cierres interiores (solo se ven si el vecino es mas bajo)
+    for l in "WSEN":                        # inner fillers (only visible if the neighbor is lower)
         if l in lados: continue
         izq, der = IZQ[l] in lados, DER[l] in lados
         if forma == "O" or not (izq or der): perfil = [(-M, 3.0), (M, 3.0)]
@@ -349,7 +349,7 @@ def tejado_teja(p, forma, lejos):
         zb = ALTO - .3
         q = [(-M, zb), (M, zb)] + [(u, z(d)) for u, d in reversed(perfil)]
         p.cara([Pieza.P(l, u, 0, h) for u, h in q], [((u + 3) / 6, (h - zb) / 3) for u, h in q], "muro")
-    if forma in "OIL":                      # azotea ceramica (terrat) a la altura de la cumbrera
+    if forma in "OIL":                      # ceramic roof terrace (terrat) at ridge height
         t = z(3.0); x0, y0 = (-M if forma == "O" else 0), (0 if forma == "L" else -M)
         q = [(x0, y0), (M, y0), (M, M), (x0, M)]
         if lejos: p.cara([(x, y, t) for x, y in q], ((0, 0), (1, 0), (1, 1), (0, 1)), "suelo")
@@ -371,7 +371,7 @@ def tejado_plano(p, forma, lejos):
         if lejos: continue
         p.quad(l, ((bi, -g, zt), (ai, -g, zt), (ai, -g, alto), (bi, -g, alto)), "ribete")
         p.quad(l, ((-M, 0, ALTO - .15), (M, 0, ALTO - .15), (b, d, ALTO - .15), (a, d, ALTO - .15)), "ribete")
-        for recto, u0, u1 in ((not izq, -M - g, -M), (not der, M, M + g)):   # cierra los rincones interiores
+        for recto, u0, u1 in ((not izq, -M - g, -M), (not der, M, M + g)):   # closes the inner corners
             if recto: p.caja(l, u0, u1, -g + .02, -.02, zt, alto - .03, "ribete", "FLRT"); p.quad(l, ((u1, -g + .02, zt), (u0, -g + .02, zt), (u0, -g + .02, alto - .03), (u1, -g + .02, alto - .03)), "ribete")
     for l in "WSEN":
         if l not in lados and not lejos: p.quad(l, ((-M, 0, ALTO - .15), (M, 0, ALTO - .15), (M, 0, zt), (-M, 0, zt)), "ribete")
@@ -379,7 +379,7 @@ def tejado_plano(p, forma, lejos):
     elif forma in "UL": p.anclas.append(("SG_Roof_2", (.8, .8, zt + .005), 0))
 
 
-# ------------------------------------------------------------------ FACHADAS
+# ------------------------------------------------------------------ FACADES
 def balcon_hierro(p, l, u0, u1, z, d=.9):
     p.caja(l, u0, u1, 0, d, z - .16, z, "ribete", tapa="suelo")
     zt = z + 1.0
@@ -406,7 +406,7 @@ def balcon_vidrio(p, l, u0, u1, z, d=1.25, jardinera=False):
     p.caja(l, u0, u1, d - .06, d, zt - .04, zt, "metal", "FTLR"); p.caja(l, u0, u1, d - .06, d + .005, z, z + .1, "metal", "FT")
     for i in range(n + 1):
         u = u0 + .025 + (u1 - u0 - .05) * i / n; p.caja(l, u - .02, u + .02, d - .05, d + .005, z, zt - .04, "metal", "F")
-    if jardinera:                          # jardinera hueca con parterre (tamano 2 = 1,8 m)
+    if jardinera:                          # hollow planter with flower bed (size 2 = 1.8 m)
         a, b, x0, x1 = u0 + .15, u0 + 2.15, d - .72, d - .12; h = .5
         p.caja(l, a, b, x0, x1, z, z + h, "ribete", "FLR"); p.caja(l, a, b, x1 - .07, x1, z, z + h, "ribete", "T")
         p.quad(l, ((b, x0, z), (a, x0, z), (a, x0, z + h), (b, x0, z + h)), "ribete")
@@ -446,12 +446,12 @@ def catalana(p, l, lados, dis, entrada, lejos):
         return
     p.pared(l, h, mats)
     p.banda(l, lados, 2.86, 3.04, .1, "ribete"); p.banda(l, lados, 5.94, 6.04, .06, "ribete")
-    for x in h:                             # alfeizares
+    for x in h:                             # window sills
         if x[4] == "ventana": p.caja(l, x[0] - .08, x[1] + .08, 0, .09, x[2] - .07, x[2], "ribete", "FTLR")
     for x in sh: persianas(p, l, *x[:4])
     for a, b, z in bal: balcon_hierro(p, l, a, b, z + .06)
     for c in arcos: p.foto(l, c - .36, c + .36, 6.95, 8.2, "arco", .005); p.caja(l, c - .42, c + .42, 0, .08, 6.88, 6.95, "ribete", "FTLR")
-    if trib:                                # tribuna catalana acristalada
+    if trib:                                # glazed Catalan bay window
         p.caja(l, -1.35, 1.35, 0, .55, 3.15, 3.5, "ribete"); p.caja(l, -1.35, 1.35, 0, .6, 5.4, 5.62, "ribete")
         for i in range(3): p.foto(l, -1.35 + .9 * i, -.45 + .9 * i, 3.5, 5.4, "balconera", .55)
         for u, k in ((-1.35, 0), (1.35, 1)):
@@ -484,7 +484,7 @@ def moderna(p, l, lados, dis, entrada, lejos):
         return
     p.pared(l, h, mats)
     if not (dis == 2 and not entrada): p.banda(l, lados, 2.72, 2.95, .3, "ribete")
-    else:                                   # la doble altura interrumpe la losa: tramos laterales
+    else:                                   # the double height interrupts the slab: side stretches
         for a, b in ((-M, -1.9), (2.5, M)): p.caja(l, a - (.3 if a == -M and IZQ[l] in lados else 0), b + (.3 if b == M and DER[l] in lados else 0), 0, .3, 2.72, 2.95, "ribete")
     p.banda(l, lados, 5.72, 5.95, .3, "ribete")
     for a, b, z0, z1 in mad:
@@ -505,7 +505,7 @@ def crear(estilo, idx, sub, forma, lejos, col):
     return p, p.objeto(col)
 
 
-# ------------------------------------------------------------------ VISTAS DE PRUEBA
+# ------------------------------------------------------------------ TEST VIEWS
 ROT = {"W": "N", "N": "E", "E": "S", "S": "W"}
 def forma_de(c, i, j):
     ab = {s for s, (a, b) in {"N": (0, 1), "E": (1, 0), "S": (0, -1), "W": (-1, 0)}.items() if (i + a, j + b) not in c}

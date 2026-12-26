@@ -5,20 +5,20 @@ using UnityEngine;
 
 namespace TwoEntrances
 {
-    // El paso entre la acera y la puerta elegida. El juego reparte por el patio caravanas, sofás, mesas o tendederos, y vallas
-    // en el borde, sin saber que ahí hay una puerta: lo que pisa esta franja no se pone, y las vallas llevan un hueco.
-    // El resto del patio no cambia. Los coches aparcados y las bolsas de basura son de la partida, no adorno: se respetan.
+    // The way between the sidewalk and the chosen door. The game spreads caravans, sofas, tables or clotheslines over the yard, and fences
+    // along the edge, without knowing there is a door: whatever is on this strip is not placed, and fences get a gap.
+    // The rest of the yard does not change. Parked cars and garbage bags belong to the simulation, not decoration: they are left alone.
     internal class ClearWay
     {
-        private const float PropsHalf = 2.2f;   // Media anchura libre de objetos
+        private const float PropsHalf = 2.2f;   // Half the width free of objects
 
-        private const float FenceHalf = 2.75f;  // El hueco en las vallas: casi la casilla entera, sin llegar a las de los lados
+        private const float FenceHalf = 2.75f;  // The gap in the fences: almost the whole cell, without reaching the ones at the sides
 
-        private const float Wall = 0.6f;        // Lo pegado a la fachada (buzones, faroles) se queda
+        private const float Wall = 0.6f;        // Whatever is against the facade (mailboxes, lamps) stays
 
-        private const float Headroom = 2.6f;    // Lo que cuelga más arriba no estorba
+        private const float Headroom = 2.6f;    // Whatever hangs higher is not in the way
 
-        private const float Beyond = 4f;        // Desde el borde de la parcela hasta el bordillo
+        private const float Beyond = 4f;        // From the edge of the lot to the curb
 
         private readonly LotUnit lot;
 
@@ -49,7 +49,7 @@ namespace TwoEntrances
             return door == null ? null : new ClearWay(lot, door.position, door.edge, door.inward);
         }
 
-        // x a lo ancho del paso, y altura, z desde la fachada hacia la calle
+        // x across the way, y height, z from the facade towards the street
         private Vector3 Local(Vector3 point)
         {
             Vector3 offset = point - origin;
@@ -62,16 +62,16 @@ namespace TwoEntrances
             return Mathf.Abs(local.x) < PropsHalf + margin && local.z > 0f && local.z < length + margin;
         }
 
-        // ---------- Objetos ----------
+        // ---------- Objects ----------
 
         public bool Blocks(Bounds bounds, Matrix4x4 matrix)
         {
-            // En una parcela en cuesta, el jardín sin pavimentar sigue el terreno y no la altura del edificio.
+            // On a sloping lot, the unpaved garden follows the terrain and not the height of the building.
             Vector3 center = matrix.MultiplyPoint3x4(bounds.center);
             return Blocks(bounds, matrix, Mathf.Max(lot.SurfaceHeight(center), Raycaster._.GetTerrainHeightAt(center)));
         }
 
-        // ¿Pisa el objeto la franja? Los dos rectángulos se tocan si no hay ninguna dirección que los separe.
+        // Does the object overlap the strip? The two rectangles touch if no direction separates them.
         internal bool Blocks(Bounds bounds, Matrix4x4 matrix, float ground)
         {
             Vector3[] corners = new Vector3[8];
@@ -127,7 +127,7 @@ namespace TwoEntrances
             }
         }
 
-        // ---------- Vallas ----------
+        // ---------- Fences ----------
 
         internal struct Corner
         {
@@ -157,7 +157,7 @@ namespace TwoEntrances
             }
         }
 
-        // La malla con el hueco del paso, o null si no lo cruza.
+        // The mesh with the gap for the way, or null if it does not cross it.
         public Mesh Open(Mesh mesh, Matrix4x4 matrix)
         {
             if (mesh == null || !mesh.isReadable)
@@ -240,7 +240,7 @@ namespace TwoEntrances
             return kept;
         }
 
-        // La parte del triángulo que queda a un lado del hueco.
+        // The part of the triangle that is left on one side of the gap.
         private static void Keep(Corner a, Corner b, Corner c, float side, List<Corner> kept, List<Corner> end)
         {
             Corner[] corners = { a, b, c };
@@ -270,7 +270,7 @@ namespace TwoEntrances
             }
         }
 
-        // El canto de la valla cortada: sin él, un murete se vería hueco.
+        // The edge of the cut fence: without it, a low wall would look hollow.
         private void Cap(List<Corner> end, float side, List<Corner> kept, Matrix4x4 toMesh)
         {
             if (end.Count < 2)
@@ -286,9 +286,9 @@ namespace TwoEntrances
             }
             if (max.z - min.z > 0.7f || max.z - min.z < 0.01f || max.y - min.y < 0.01f)
             {
-                return; // Más de una valla en este corte, o una lámina sin grosor
+                return; // More than one fence at this cut, or a sheet with no thickness
             }
-            Vector3 normal = toMesh.MultiplyVector(along * -side).normalized; // Mira hacia el hueco
+            Vector3 normal = toMesh.MultiplyVector(along * -side).normalized; // Faces the gap
             Corner[] quad = new Corner[4];
             for (int i = 0; i < 4; i++)
             {
@@ -316,9 +316,9 @@ namespace TwoEntrances
             }
         }
 
-        // ---------- Árboles ----------
+        // ---------- Trees ----------
 
-        // Los que ya están plantados. El juego los tiene en su propia cuadrícula, que no coincide con las casillas.
+        // The ones already planted. The game keeps them in its own grid, which does not match the cells.
         public void ClearTrees()
         {
             for (float z = 0.5f; z < length - Beyond + 1f; z += 1f)
@@ -335,7 +335,7 @@ namespace TwoEntrances
         }
     }
 
-    // Todos los objetos de una parcela pasan por aquí, tanto los del suelo como los de las piezas.
+    // All the objects of a lot go through here, both the ones on the ground and the ones from the blocks.
     [HarmonyPatch(typeof(LotProping), "PlaceProp")]
     internal static class PlacePropPatch
     {
@@ -358,12 +358,12 @@ namespace TwoEntrances
         }
     }
 
-    // El suelo del camino: la pieza lisa del juego con la misma baldosa que la acera de la calle, en vez de las variadas del
-    // patio (bancos, parterres, cemento roto). La casilla que se dobla para unirse a la calle ya lleva la suya.
+    // The ground of the path: the game's plain tile with the same paving as the street's sidewalk, instead of the varied ones of the
+    // yard (benches, flower beds, broken concrete). The cell that bends to join the street already has its own.
     [HarmonyPatch(typeof(LotParking), nameof(LotParking.GroundPrefab))]
     internal static class PavingPatch
     {
-        private const float Skirt = 2.5f; // Lo que baja el canto de la pieza lisa; las del patio bajan más
+        private const float Skirt = 2.5f; // How far down the edge of the plain tile goes; the yard ones go further
 
         private static void Postfix(LotUnit lu, int x, int z, ref Quaternion rotation, ref GameObject __result)
         {
@@ -392,7 +392,7 @@ namespace TwoEntrances
         }
     }
 
-    // Los arbustos de las piezas de suelo y de la fachada no son objetos, y se quitan de la lista antes de plantarlos.
+    // The bushes of the ground tiles and the facade are not objects, and are removed from the list before they are planted.
     [HarmonyPatch(typeof(LotProping), nameof(LotProping.InstantiateProps))]
     internal static class ShrubsPatch
     {
@@ -414,7 +414,7 @@ namespace TwoEntrances
         }
     }
 
-    // Es lo último que añade el juego antes de fundir en una sola malla todas las vallas de la parcela.
+    // It is the last thing the game adds before merging all the lot's fences into a single mesh.
     [HarmonyPatch(typeof(LotBuilding), nameof(LotBuilding.BuildParkingFence))]
     internal static class FencePatch
     {
@@ -434,7 +434,7 @@ namespace TwoEntrances
                     if (open != null)
                     {
                         filter.sharedMesh = open;
-                        UnityEngine.Object.Destroy(open); // Al acabar el fotograma: el juego la copia antes
+                        UnityEngine.Object.Destroy(open); // At the end of the frame: the game copies it before
                     }
                 }
             }

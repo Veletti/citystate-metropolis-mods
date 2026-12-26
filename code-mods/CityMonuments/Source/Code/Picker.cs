@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace CityMonuments
 {
-    // Qué monumento hay bajo el ratón.
+    // Which monument is under the mouse.
     public static class Picker
     {
-        private const float Behind = 1f; // La base está a ras de suelo: el terreno puede quedar un poco por delante
+        private const float Behind = 1f; // The base is at ground level: the terrain may be slightly in front
 
-        // limit: a qué distancia está lo primero que el juego encuentra (suelo, edificio...). Un monumento detrás no cuenta.
+        // limit: how far away the first thing the game finds is (ground, building...). A monument behind it does not count.
         public static Monument Under(Ray ray, float limit)
         {
             Monument picked = null;
@@ -25,7 +25,7 @@ namespace CityMonuments
                 {
                     continue;
                 }
-                // Una estatua es tan fina que basta con su caja; un edificio tiene huecos y puntas: se mira triángulo a triángulo.
+                // A statue is so thin that its box is enough; a building has gaps and spires: it is checked triangle by triangle.
                 if (monument.size > 0.1f && mesh.isReadable && !Hit(mesh.vertices, mesh.triangles, local, out distance))
                 {
                     continue;

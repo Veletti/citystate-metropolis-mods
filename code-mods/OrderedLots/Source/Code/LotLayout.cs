@@ -3,31 +3,31 @@ using UnityEngine;
 
 namespace OrderedLots
 {
-    // Pone un punto blanco frente a cada azul, a la profundidad elegida y sin cruces entre calles.
+    // Puts a white point opposite each blue one, at the chosen depth and without crossings between streets.
     internal static class LotLayout
     {
-        // Distancia al cursor hasta la que se ponen puntos blancos. Con mucha profundidad (parques) hay que mirar
-        // más suelo por cada punto: se acorta para que el juego no dé tirones.
+        // Distance to the cursor within which white points are placed. With a large depth (parks) more ground has to be
+        // checked for each point: it is shortened so the game does not stutter.
         private const float MaxReach = 200f;
 
         private const float MinReach = 120f;
 
-        // Puntos azules a la vista en la última actualización del juego.
+        // Blue points in view in the game's last update.
         private static readonly List<BezierPoint> blue = new List<BezierPoint>();
 
         private static readonly List<Vector3> bluePositions = new List<Vector3>();
 
-        // La calle en uso: la última que ha tocado el cursor. Va entera; las demás se recortan donde la pisan.
+        // The street in use: the last one the cursor touched. It is kept whole; the others are cut where they overlap it.
         private static Row active;
 
-        // Punto que eligió esa calle: sirve para encontrarla otra vez en la siguiente actualización.
+        // Point that chose that street: used to find it again in the next update.
         private static bool hasStart;
 
         private static Vector3 startPosition;
 
         private static Vector3 startInward;
 
-        // El último punto por el que se pidió cambiar de calle: no se insiste si allí no cabe nada.
+        // The last point that asked to change streets: no retry if nothing fits there.
         private static Vector3 lastTried;
 
         private static Vector3 lastCursor;
@@ -56,7 +56,7 @@ namespace OrderedLots
             lastTried = Vector3.positiveInfinity;
         }
 
-        // Cada fotograma: ¿ha tocado el cursor otra calle? Con una parcela a medias no se cambia.
+        // Every frame: has the cursor touched another street? It does not change with a lot half drawn.
         internal static void Tick()
         {
             if (LotTool.userPoints.Count == 0 && !Raycaster.overUI && blue.Count > 0 && Utils.Distance2D(Raycaster.hit.point, lastCursor) > 0.5f)
@@ -99,8 +99,8 @@ namespace OrderedLots
             }
         }
 
-        // El juego acaba de elegir sus puntos azules: se añaden los blancos ordenados.
-        // Devuelve false si no hay ninguna calle a la vista (entonces el juego pone los suyos).
+        // The game has just chosen its blue points: the ordered white ones are added.
+        // Returns false if no street is in view (then the game places its own).
         internal static bool Rebuild(List<BezierPoint> visible)
         {
             active = null;
@@ -122,8 +122,8 @@ namespace OrderedLots
                 return false;
             }
             Row first = PickActive(rows, Raycaster.hit.point, cell, out int from);
-            // Después de la calle en uso, las más largas. A igual longitud, siempre el mismo orden,
-            // para que los puntos de una manzana cuadrada no cambien de lado al mover el cursor.
+            // After the street in use, the longest ones. At equal length, always the same order,
+            // so the points of a square block do not switch sides when the cursor moves.
             rows.Remove(first);
             Frontage.Sort(rows, cell);
             rows.Insert(0, first);
@@ -152,7 +152,7 @@ namespace OrderedLots
         {
             List<Row> rows = new List<Row>();
             Frontage.PointGrid grid = Frontage.Grid(bluePositions, cell);
-            // Qué calles pasan ya por cada azul, para no seguir la misma dos veces.
+            // Which streets already go through each blue point, so the same one is not followed twice.
             Dictionary<int, List<Vector3>> followed = new Dictionary<int, List<Vector3>>();
             List<int> near = new List<int>();
             for (int i = 0; i < blue.Count; i++)
@@ -193,7 +193,7 @@ namespace OrderedLots
             return rows;
         }
 
-        // La calle del último punto de partida; si ya no está, la más cercana al cursor.
+        // The street of the last starting point; if it is gone, the one closest to the cursor.
         private static Row PickActive(List<Row> rows, Vector3 cursor, float cell, out int from)
         {
             Row picked = null;
@@ -227,11 +227,11 @@ namespace OrderedLots
             return picked;
         }
 
-        // Baja de casilla en casilla desde la acera hasta el fondo. false si algo lo impide.
+        // Goes cell by cell from the sidewalk to the back. false if something blocks it.
         private static bool TryBack(Row row, int at, int depth, float cell, out Vector3 back)
         {
             Vector3 inward = Frontage.InwardAt(row.front, at);
-            // En los extremos la línea va justo por el borde de la calle o de la parcela vecina: se comprueba 1 m hacia dentro.
+            // At the ends the line runs right along the edge of the street or the neighboring lot: it is checked 1 m inwards.
             Vector3 aside = Vector3.zero;
             if (at == 0)
             {
@@ -282,7 +282,7 @@ namespace OrderedLots
                     {
                         continue;
                     }
-                    // Los mismos datos que lleva un punto blanco del juego.
+                    // The same data a white point of the game carries.
                     BezierPoint point = Utils.MoveTangentsTo(row.back[i], blue[row.blue[i]]);
                     point.code = 5;
                     point.splineIndex = -1;
@@ -307,14 +307,14 @@ namespace OrderedLots
             return nearest;
         }
 
-        // Con el ratón sobre el panel, el cursor apunta a otro sitio: cuenta también la calle en uso.
+        // With the mouse over the panel, the cursor points somewhere else: the street in use counts too.
         private static bool InReach(Vector3 position)
         {
             float reach = Mathf.Clamp(12f * MaxReach / Depth(), MinReach, MaxReach);
             return Utils.Distance2D(position, Raycaster.hit.point) < reach || (hasStart && Utils.Distance2D(position, startPosition) < reach);
         }
 
-        // El juego solo saca puntos blancos de los azules que pertenecen a una calle; aquí, igual.
+        // The game only makes white points from blue ones that belong to a street; same here.
         private static bool OnStreet(BezierPoint point)
         {
             return point.splineIndex >= 0;

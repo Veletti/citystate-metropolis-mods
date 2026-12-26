@@ -7,9 +7,9 @@ using UnityEngine.UI;
 
 namespace CityMonuments
 {
-    // Convierte en monumentos los objetos que ya existen como adorno (estatuas, fuentes, la Sagrada Família...), sean de quien sean:
-    // los vecinos van andando a verlos, se quedan un rato delante y vuelven a casa.
-    // No cambia los mods de los monumentos ni la ciudad guardada: sin este mod vuelven a ser adornos.
+    // Turns objects that already exist as decoration (statues, fountains, the Sagrada Familia...) into monuments, whoever made them:
+    // residents walk to see them, stay in front for a while and go back home.
+    // It does not change the monuments' mods or the saved city: without this mod they are decoration again.
     public class CityMonumentsMod : SGCodeMod
     {
         public static CityMonumentsMod Instance;
@@ -83,7 +83,7 @@ namespace CityMonuments
                 }
             }));
 
-            // El texto entero en su línea; debajo, la barra y el número en un recuadro. La del kit corta el texto y pone el número en el tirador.
+            // The full text on its own line; below it, the slider and the number in a box. The kit's one cuts the text and puts the number on the handle.
             void AddSlider(string key, float min, float max, float start, string format, Action<float> set)
             {
                 const float Line = 56f;
@@ -111,7 +111,7 @@ namespace CityMonuments
             }
         }
 
-        // Los parches corren muchas veces por segundo: se anotan los primeros errores y no se llena el registro.
+        // The patches run many times per second: the first errors are logged and the log is not flooded.
         public static void Report(Exception exception)
         {
             if (errors++ < 10)
@@ -124,16 +124,16 @@ namespace CityMonuments
     [Serializable]
     public class Options
     {
-        // Las cuatro primeras son para un monumento del 100 %; los demás, en proporción a su tamaño.
-        public int pull = 50;           // De cada cien hogares que salen de una casa vecina, cuántos van a verlo
-        public int crowd = 120;         // Visitantes a la vez, como mucho
-        public float distance = 2000f;  // Metros en línea recta desde los que vienen andando
-        public int stay = 60;           // Segundos que se quedan mirando, como mucho, a velocidad normal
-        public int ticket = 5;       // Entrada, por visita. 0: gratis
-        public bool appeal = true;   // Sube el valor del suelo de alrededor
-        public bool snap = true;     // Al colocarlos, encajan en los puntos de la calle
-        public float border = 1f;    // Metros del borde de un monumento que puede pisar una parcela
-        public bool giants = true;   // También son monumentos los objetos gigantes de otros mods
+        // The first four are for a 100% monument; the others are in proportion to their size.
+        public int pull = 50;           // Out of every hundred households leaving a nearby home, how many go to see it
+        public int crowd = 120;         // Visitors at the same time, at most
+        public float distance = 2000f;  // Straight-line distance in meters that people will walk from
+        public int stay = 60;           // Seconds they stay looking, at most, at normal speed
+        public int ticket = 5;       // Ticket, per visit. 0: free
+        public bool appeal = true;   // Raises the land value around it
+        public bool snap = true;     // When placed, they snap to the street points
+        public float border = 1f;    // Meters of a monument's edge that a lot may overlap
+        public bool giants = true;   // Giant objects from other mods are monuments too
 
         public static Options Load(string file)
         {

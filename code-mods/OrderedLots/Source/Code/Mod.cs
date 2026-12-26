@@ -5,8 +5,8 @@ using UnityEngine;
 
 namespace OrderedLots
 {
-    // Herramienta de parcela libre: los puntos blancos salen ordenados a la profundidad elegida.
-    // No guarda nada en la partida: las parcelas que se crean son las normales del juego.
+    // Free lot tool: the white points come out ordered at the chosen depth.
+    // Saves nothing in the city: the lots created are normal game lots.
     public class OrderedLotsMod : SGCodeMod
     {
         [Serializable]
@@ -51,7 +51,7 @@ namespace OrderedLots
             ui.AddText("White points stand opposite the blue ones, at the depth you set. Where two streets overlap, the last one you touched wins. Off: the game's own points.");
         }
 
-        // Si algo falla (por ejemplo, tras una actualización del juego), avisa una vez y vuelven los puntos del juego.
+        // If something fails (for example, after a game update), it warns once and the game's own points come back.
         internal static void Fail(Exception exception)
         {
             if (failed)
@@ -85,7 +85,7 @@ namespace OrderedLots
         }
     }
 
-    // El juego llama a este método una vez por actualización, justo antes de poner los puntos blancos.
+    // The game calls this method once per update, right before placing the white points.
     [HarmonyPatch(typeof(LotManager), "FilterPointsByHierarchy")]
     internal static class PointsPatch
     {
@@ -101,7 +101,7 @@ namespace OrderedLots
                 {
                     return;
                 }
-                // El juego saca un punto blanco de cada candidato que pertenece a una calle: sin calle, no saca ninguno.
+                // The game makes a white point from each candidate that belongs to a street: without a street, it makes none.
                 for (int i = 0; i < candidates.Count; i++)
                 {
                     BezierPoint candidate = candidates[i];

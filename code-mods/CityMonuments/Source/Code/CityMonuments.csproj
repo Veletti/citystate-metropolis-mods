@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Compilar:  dotnet build -c Release
-       Si el juego está en otra carpeta:  dotnet build -c Release -p:ManagedDir="...\Citystate Metropolis_Data\Managed" -->
+  <!-- Build:  dotnet build -c Release
+       If the game is in another folder:  dotnet build -c Release -p:ManagedDir="...\Citystate Metropolis_Data\Managed" -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
     <LangVersion>9.0</LangVersion>

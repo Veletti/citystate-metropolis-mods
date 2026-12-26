@@ -5,26 +5,26 @@ using UnityEngine;
 
 namespace TwoEntrances
 {
-    // Los edificios del juego traen puerta en casi todas las piezas de la planta baja. En las casillas que no son la entrada se usa
-    // una pieza de un piso de arriba, adaptada a la calle: sin balcones ni barandillas, y con un murete hasta el alféizar donde el
-    // cristal llegaba al suelo. Las piezas adaptadas se añaden al catálogo antes de que el juego lo suba a la gráfica.
+    // The game's buildings have a door in almost every ground floor block. In the cells that are not the entrance, a block from
+    // an upper floor is used, adapted to the street: without balconies or railings, and with a low wall up to the sill where the
+    // glass reached the ground. The adapted blocks are added to the catalog before the game uploads it to the graphics card.
     internal static class Windows
     {
-        private const float Sill = 0.9f;       // Altura del murete bajo las ventanas
+        private const float Sill = 0.9f;       // Height of the low wall under the windows
 
-        private const float Rail = 1.7f;       // Un balcón, con su barandilla, no pasa de aquí
+        private const float Rail = 1.7f;       // A balcony, with its railing, does not go beyond this
 
-        private const float Floor = 3f;        // Altura de un piso; cada pieza tiene dos
+        private const float Floor = 3f;        // Height of a floor; each block has two
 
-        private const float Relief = 0.12f;    // Lo que puede sobresalir una moldura
+        private const float Relief = 0.12f;    // How far a molding can stick out
 
-        private const float Tile = 6f;         // Metros que cubre cada cuarto de la textura del juego
+        private const float Tile = 6f;         // Meters covered by each quarter of the game's texture
 
         private static readonly AccessTools.FieldRef<VPIGCatalog, Dictionary<Material, Vector2Int>> Far = AccessTools.FieldRefAccess<VPIGCatalog, Dictionary<Material, Vector2Int>>("lod1AtlasMappings");
 
         private static readonly Shape[] Shapes = { Shape.U, Shape.L, Shape.H, Shape.I };
 
-        private static readonly Dictionary<int, int> street = new Dictionary<int, int>(); // Pieza de arriba -> la misma, adaptada
+        private static readonly Dictionary<int, int> street = new Dictionary<int, int>(); // Upper block -> the same one, adapted
 
         private static readonly Dictionary<Set, byte[]> rows = new Dictionary<Set, byte[]>();
 
@@ -37,7 +37,7 @@ namespace TwoEntrances
             return rows.ContainsKey(set);
         }
 
-        // La fila de arriba que sustituye a esa planta baja (0 o 1) en ese estilo; 0 = ninguna: se deja como la hizo su autor.
+        // The upper row that replaces that ground floor (0 or 1) in that style; 0 = none: it is left as its author made it.
         public static byte Row(Set set, byte ground)
         {
             return ground < 2 && rows.TryGetValue(set, out byte[] row) ? row[ground] : (byte)0;
@@ -52,7 +52,7 @@ namespace TwoEntrances
             int skipped = 0;
             HashSet<Set> seen = new HashSet<Set>();
             int first = Soup.Geometries(catalog).Count;
-            // Texturas del juego: solo en ellas se sabe dónde están las ventanas y el muro. Otros mods pueden traer las suyas.
+            // Game textures: only in them is it known where the windows and the wall are. Other mods may bring their own.
             HashSet<Material> known = new HashSet<Material>();
             foreach (BuildingSets family in assets.allBuildingSets)
             {
@@ -66,7 +66,7 @@ namespace TwoEntrances
             }
             foreach (BuildingSets family in assets.allBuildingSets)
             {
-                bool lived = family.estate <= EstateType.AO; // Viviendas y oficinas
+                bool lived = family.estate <= EstateType.AO; // Homes and offices
                 if (family.service != ServiceType.None || !lived || family.height == BuildingHeight.House)
                 {
                     continue;
@@ -99,7 +99,7 @@ namespace TwoEntrances
                             skipped++;
                         }
                     }
-                    catch (Exception exception) // Un edificio raro no puede dejar a los demás sin arreglar
+                    catch (Exception exception) // One odd building must not leave the others unfixed
                     {
                         skipped++;
                         TwoEntrancesMod.Report(exception);
@@ -109,8 +109,8 @@ namespace TwoEntrances
             TwoEntrancesMod.Instance?.Log("Building styles with street windows: " + rows.Count + " (" + (Soup.Geometries(catalog).Count - first) + " pieces), left as they are: " + skipped);
         }
 
-        // La mejor fila de arriba para esa planta baja. Con texturas del juego, la que menos retoques pide; con las de otros mods,
-        // la que más se parece en color, porque un mismo estilo mezcla fachadas distintas. 0 si ninguna se entiende bien.
+        // The best upper row for that ground floor. With game textures, the one that needs the fewest changes; with other mods' ones,
+        // the one closest in color, because one style can mix different facades. 0 if none is well understood.
         private static byte Best(VPIGCatalog catalog, BuildingSets family, int index, Set set, bool known, byte ground)
         {
             byte best = 0;
@@ -141,7 +141,7 @@ namespace TwoEntrances
             return best;
         }
 
-        // Se entiende si hay una fachada por cada lado que da a la calle y no hay que quitar media planta.
+        // It is understood if there is a facade on each side facing the street and half a floor does not have to be removed.
         internal static bool Clear(List<VPIGVertex> piece, List<VPIGVertex> glass, Shape shape)
         {
             List<VPIGVertex> all = new List<VPIGVertex>(piece);
@@ -164,7 +164,7 @@ namespace TwoEntrances
             return gone < front;
         }
 
-        // De 0 (los mismos trozos de textura en las paredes) a 1 (ninguno en común).
+        // From 0 (the same pieces of texture on the walls) to 1 (none in common).
         internal static float Unlike(List<VPIGVertex> a, List<VPIGVertex> b)
         {
             float[] first = Colours(a);
@@ -237,7 +237,7 @@ namespace TwoEntrances
                 {
                     continue;
                 }
-                // De lejos el juego usa una textura reducida: un octavo de lado, en la casilla de este material.
+                // From afar the game uses a reduced texture: an eighth of the side, in this material's cell.
                 Vector2Int cell = default;
                 bool reduced = pair.lod1ResolvedMaterial == assets.lod1Atlas && Far(catalog).TryGetValue(set.material, out cell);
                 float scale = reduced ? 0.125f : 1f;
@@ -271,13 +271,13 @@ namespace TwoEntrances
             }
         }
 
-        // Macetas, sillas y ropa que el juego pone en los balcones: fuera también los que estaban en los que se han quitado.
+        // Flowerpots, chairs and laundry the game puts on balconies: the ones on removed balconies go too.
         public static bool OnBalcony(GameObject block, PropUnit prop)
         {
             return prop.position.y < Rail && adapted.Contains(block);
         }
 
-        // El cristal de los edificios de otros mods puede venir en una malla aparte.
+        // The glass of other mods' buildings may come in a separate mesh.
         internal static List<VPIGVertex> Glass(VPIGCatalog catalog, Set set, byte row, Shape shape, out int id)
         {
             id = -1;
@@ -286,7 +286,7 @@ namespace TwoEntrances
             return extras != null && extras.glass != null && catalog.TryGetGeometryId(extras.glass, out id) ? Soup.Read(catalog, id) : None;
         }
 
-        // Quita del cristal las barandillas de vidrio.
+        // Removes the glass railings from the glass.
         internal static bool Trim(List<VPIGVertex> piece, List<VPIGVertex> glass, out List<VPIGVertex> result)
         {
             bool[] drop = Balconies(piece, glass);
@@ -301,12 +301,12 @@ namespace TwoEntrances
             bool changed = result.Count < glass.Count;
             if (result.Count == 0)
             {
-                result.AddRange(new[] { glass[0], glass[0], glass[0] }); // Un triángulo sin superficie: no se dibuja nada
+                result.AddRange(new[] { glass[0], glass[0], glass[0] }); // A triangle with no area: nothing is drawn
             }
             return changed;
         }
 
-        // Metros cuadrados que habría que quitar o tapar en la planta de la calle.
+        // Square meters that would have to be removed or covered on the street floor.
         internal static float Changes(List<VPIGVertex> piece, List<VPIGVertex> glass, bool known)
         {
             bool[] drop = Balconies(piece, glass);
@@ -347,7 +347,7 @@ namespace TwoEntrances
             return changed;
         }
 
-        // Cristal que llega al suelo. En las texturas del juego las ventanas están siempre en el mismo cuarto.
+        // Glass that reaches the ground. In the game's textures the windows are always in the same quarter.
         private static bool Door(List<VPIGVertex> piece, int i, Vector2 origin, float scale)
         {
             float low = Mathf.Min(piece[i].position.y, Mathf.Min(piece[i + 1].position.y, piece[i + 2].position.y));
@@ -361,7 +361,7 @@ namespace TwoEntrances
             return u - Mathf.Floor(u) >= 0.5f && v - Mathf.Floor(v) <= 0.5f;
         }
 
-        // Murete delante de la parte baja del cristal, con la textura del muro, y su repisa.
+        // Low wall in front of the bottom of the glass, with the wall's texture, and its ledge.
         private static void Fill(List<VPIGVertex> piece, int start, Vector2 wall, Vector2 origin, float scale, List<VPIGVertex> result)
         {
             const float Out = 0.06f;
@@ -410,7 +410,7 @@ namespace TwoEntrances
             }
         }
 
-        // El cuarto de textura del muro: el que más fachada cubre, sin contar ventanas ni remates.
+        // The wall's texture quarter: the one that covers most facade, not counting windows or trims.
         internal static void Wall(List<VPIGVertex> piece, ref Vector2 wall, ref float most)
         {
             float[] areas = new float[4];
@@ -430,7 +430,7 @@ namespace TwoEntrances
                 float v = (a.y + b.y + c.y) / 3f;
                 areas[(u - Mathf.Floor(u) >= 0.5f ? 1 : 0) + (v - Mathf.Floor(v) >= 0.5f ? 2 : 0)] += area;
             }
-            foreach (int quarter in new[] { 0, 2, 3 }) // El 1 es el de las ventanas
+            foreach (int quarter in new[] { 0, 2, 3 }) // 1 is the windows'
             {
                 if (areas[quarter] > most)
                 {
@@ -440,8 +440,8 @@ namespace TwoEntrances
             }
         }
 
-        // Triángulos de los balcones de la planta de la calle: lo que sobresale de la fachada, está unido entre sí y no sube más que
-        // una barandilla. Un mirador cerrado llega más arriba y se queda; de un balcón con marco se quita solo la parte baja.
+        // Triangles of the street floor's balconies: whatever sticks out of the facade, is joined together and is no taller than
+        // a railing. An enclosed bay window goes higher and stays; of a framed balcony only the lower part is removed.
         internal static bool[] Balconies(List<VPIGVertex> walls, List<VPIGVertex> glass)
         {
             List<VPIGVertex> piece = new List<VPIGVertex>(walls);
@@ -516,7 +516,7 @@ namespace TwoEntrances
             return i;
         }
 
-        // Los planos de fachada (dirección y distancia al centro), medidos entre la barandilla y el techo, donde no hay balcones.
+        // The facade planes (direction and distance to the center), measured between the railing and the ceiling, where there are no balconies.
         internal static List<Vector4> Facades(List<VPIGVertex> piece)
         {
             List<Vector4> facades = new List<Vector4>();
@@ -524,7 +524,7 @@ namespace TwoEntrances
             {
                 float x = Mathf.Cos(k * Mathf.PI / 4f);
                 float z = Mathf.Sin(k * Mathf.PI / 4f);
-                float[] areas = new float[100]; // De 5 en 5 centímetros
+                float[] areas = new float[100]; // In steps of 5 centimeters
                 float most = 0f;
                 for (int i = 0; i < piece.Count; i += 3)
                 {
@@ -556,7 +556,7 @@ namespace TwoEntrances
         }
     }
 
-    // Las piezas del catálogo del juego: listas de triángulos sueltos, ya con su textura.
+    // The blocks of the game's catalog: lists of loose triangles, already with their texture.
     internal static class Soup
     {
         public static readonly AccessTools.FieldRef<VPIGCatalog, List<VPIGVertex>> Vertices = AccessTools.FieldRefAccess<VPIGCatalog, List<VPIGVertex>>("vertices");
@@ -610,7 +610,7 @@ namespace TwoEntrances
             });
         }
 
-        // La pieza de planta baja de esa casilla: el juego la apunta antes que sus cristales, puertas y cimientos.
+        // The ground floor block of that cell: the game lists it before its glass, doors and foundations.
         public static VPIGBlockRecord At(VPIGLotRecord record, Vector3 tile)
         {
             float ground = Ground(record);
@@ -622,7 +622,7 @@ namespace TwoEntrances
             });
         }
 
-        // Una dirección del mundo, en los ejes de la pieza (que solo está girada).
+        // A direction of the world, in the block's axes (which is only rotated).
         public static Vector3 Local(VPIGBlockRecord block, Vector3 v)
         {
             Matrix4x4 m = block.objectToWorld;
@@ -650,7 +650,7 @@ namespace TwoEntrances
             return Mathf.Sqrt(x * x + y * y + z * z) / 2f;
         }
 
-        // Unity dibuja la cara cuyo producto vectorial apunta hacia fuera: se ordenan los vértices según la normal.
+        // Unity draws the face whose cross product points outwards: the vertices are ordered by the normal.
         public static void Quad(List<VPIGVertex> mesh, VPIGVertex a, VPIGVertex b, VPIGVertex c, VPIGVertex d)
         {
             Vector3 p = a.position, q = b.position, r = c.position;

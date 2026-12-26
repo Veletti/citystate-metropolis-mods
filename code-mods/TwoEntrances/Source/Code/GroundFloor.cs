@@ -5,16 +5,16 @@ using UnityEngine;
 
 namespace TwoEntrances
 {
-    // En viviendas y oficinas, cada pieza de la planta baja trae su propia puerta. Cuando el jugador elige por dónde se entra,
-    // solo esa casilla conserva la pieza con puerta: las demás llevan una de arriba, adaptada a la calle (Windows.cs).
-    // Los bloques del Eixample conservan su planta baja y cambian los portales que sobran por persianas (Shutters.cs).
-    // Tiendas e industria no cambian: sus puertas son escaparates y naves. Casas y servicios ya tienen una sola entrada.
+    // In homes and offices, each ground floor block has its own door. When the player chooses where to go in,
+    // only that cell keeps the block with a door: the others get one from the floors above, adapted to the street (Windows.cs).
+    // The Eixample blocks keep their ground floor and swap the extra doorways for shutters (Shutters.cs).
+    // Shops and industry do not change: their doors are storefronts and warehouses. Houses and services already have a single entrance.
     [HarmonyPatch(typeof(LotBuilding), nameof(LotBuilding.GetSubSet))]
     internal static class GroundFloorPatch
     {
         private static bool asking;
 
-        // Antes que otros mods que ajustan la pieza de las esquinas (los bloques del Eixample).
+        // Before other mods that adjust the corner block (the Eixample blocks).
         [HarmonyPriority(Priority.First)]
         private static void Postfix(LotUnit lu, int floorBLOCK, BlockData bd, ref byte __result)
         {
@@ -32,9 +32,9 @@ namespace TwoEntrances
                 Set style = Style(lu);
                 if (Shutters.Has(style))
                 {
-                    __result = door ? (byte)0 : __result; // La fila 0 es la que trae portal; los que sobran los tapa Shutters
+                    __result = door ? (byte)0 : __result; // Row 0 is the one with a doorway; Shutters covers the extra ones
                 }
-                // Con la puerta del mod, la casilla de la entrada también cambia: su puerta de siempre puede dar a otra fachada.
+                // With the mod's door, the entrance cell changes too: its usual door may face another facade.
                 else if ((!door || Portals.Wanted(lu, entrance)) && !Garage(lu, bd) && Windows.Row(style, __result) is byte row && row > 0)
                 {
                     __result = row;
@@ -46,7 +46,7 @@ namespace TwoEntrances
             }
         }
 
-        // La pieza que pondría el juego sin este mod.
+        // The block the game would use without this mod.
         public static byte Original(LotUnit lu, BlockData bd)
         {
             asking = true;
@@ -60,7 +60,7 @@ namespace TwoEntrances
             }
         }
 
-        // Viviendas y oficinas con un punto de peatones elegido, si esa casilla sigue siendo edificio.
+        // Homes and offices with a chosen pedestrian point, if that cell is still building.
         public static bool OneDoor(LotUnit lu, out Entrance entrance)
         {
             entrance = null;
@@ -77,7 +77,7 @@ namespace TwoEntrances
             return tile.exists && tile.type == (byte)TileType.Building;
         }
 
-        // La puerta del garaje se dibuja delante de la planta baja de siempre, en el primer tramo de edificio de su columna.
+        // The garage door is drawn in front of the usual ground floor, on the first stretch of building in its column.
         private static bool Garage(LotUnit lu, BlockData bd)
         {
             if (bd.x != lu.data.entranceX.Item1 || !lu.RequireUndergroundParking())
@@ -101,7 +101,7 @@ namespace TwoEntrances
         }
     }
 
-    // Los objetos de los balcones quitados: el juego los apunta por piezas, en el mismo orden que los bloques.
+    // The objects of the removed balconies: the game lists them by block, in the same order as the blocks.
     [HarmonyPatch(typeof(LotProping), nameof(LotProping.GatherPropsOnBuildingBlocks))]
     internal static class BalconyPropsPatch
     {
@@ -146,7 +146,7 @@ namespace TwoEntrances
                         next++;
                     }
                 }
-                if (next == lu.pus.Count) // Si otro mod ha cambiado la lista, mejor no tocarla
+                if (next == lu.pus.Count) // If another mod has changed the list, better not touch it
                 {
                     lu.pus.RemoveAll(gone.Contains);
                 }

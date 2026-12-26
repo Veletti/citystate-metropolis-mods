@@ -1,19 +1,19 @@
-"""HouseFamiliar - casas familiares de clase baja y media.
+"""HouseFamiliar - lower and middle class family houses.
 
-  Casa3Plantas -> adosado catalan de obra vista (estate:MC:House): 3 plantas, garaje, balcon macizo, mirador
-  AdosadoOcre  -> el mismo adosado, en ladrillo ocre (estate:MC:House)
-  VillaPiedra  -> casa mediterranea (estate:MC:House): piedra y revoco, galeria de arcos, 2-3 plantas
-  CasaPueblo   -> casa de pueblo    (estate:LC:House): blanca, zocalo de piedra, arcos de ladrillo, 1-2 plantas
+  Casa3Plantas -> Catalan exposed brick terraced house (estate:MC:House): 3 floors, garage, solid balcony, bay window
+  AdosadoOcre  -> the same terraced house, in ochre brick (estate:MC:House)
+  VillaPiedra  -> Mediterranean house (estate:MC:House): stone and render, arched gallery, 2-3 floors
+  CasaPueblo   -> village house       (estate:LC:House): white, stone base, brick arches, 1-2 floors
 
-Uso en Blender 5.x: File > New > General, pestana Scripting > Open > este archivo > Run Script.
-O sin ventana:  blender.exe -b --factory-startup --python-exit-code 1 --python generar_familiares.py
+Use in Blender 5.x: File > New > General, Scripting tab > Open > this file > Run Script.
+Or without a window:  blender.exe -b --factory-startup --python-exit-code 1 --python generar_familiares.py
 
-Crea las piezas con su version lejana (LOD1) y la puerta que se abre, exporta un FBX por estilo,
-escribe las texturas y rellena Source/<estilo>.json (con copia .bak en la carpeta del mod).
-No compila ni publica nada.
+Creates the pieces with their far version (LOD1) and the door that opens, exports one FBX per style,
+writes the textures and fills in Source/<style>.json (with a .bak copy in the mod's folder).
+It does not build or publish anything.
 
-Luz de noche: el juego enciende como ventana lo que cae en la franja U 0,5-1 / V 0-0,25 del atlas.
-Ahi solo van cristales; tejados, muros y puertas quedan fuera de todo el cuadrante de ventanas.
+Night light: the game lights as a window whatever falls in the U 0.5-1 / V 0-0.25 strip of the atlas.
+Only glass panes go there; roofs, walls and doors stay out of the whole window quadrant.
 """
 import bpy
 import json
@@ -24,11 +24,11 @@ import struct
 import zlib
 import numpy as np
 
-# ==================================================================== AJUSTES
+# ==================================================================== SETTINGS
 MOD = os.path.join(os.path.expanduser("~"), "AppData", "LocalLow", "Andy Sztark",
                    "Citystate Metropolis", "Mods", "HouseFamiliar")
-MOD = os.environ.get("CASA_MOD", MOD)          # solo para pruebas fuera de tu PC
-# Cristales que enciende el juego, medidos en las plantillas (UV, V = 0 abajo). "por" = cristales por cada 75 cm.
+MOD = os.environ.get("CASA_MOD", MOD)          # only for tests outside your PC
+# Panes the game lights, measured in the templates (UV, V = 0 at the bottom). "por" = panes per 75 cm.
 REJILLAS = {
     "baja": {"por": 1, "u": [(.5076, .6174), (.6314, .7417), (.7576, .8669), (.8823, .9915)],
              "v": [(.0098, .1223), (.1299, .2432)]},
@@ -37,7 +37,7 @@ REJILLAS = {
               "v": [(.0137, .0664), (.0718, .1248), (.1301, .1831), (.1885, .2415)]},
 }
 REJILLAS["adosado"] = dict(REJILLAS["media"], marco=(232, 232, 228))
-LADRILLOS = {"rojizo": (150, 78, 58), "ocre": (184, 128, 84)}   # los dos tonos de las fotos
+LADRILLOS = {"rojizo": (150, 78, 58), "ocre": (184, 128, 84)}   # the two tones of the photos
 ESTILOS = {
     "CasaPueblo": {"familia": "estate:LC:House", "tipo": "baja", "piezas_h": 4},
     "Casa3Plantas": {"familia": "estate:MC:House", "tipo": "adosado", "piezas_h": 1, "ladrillo": "rojizo"},
@@ -45,22 +45,22 @@ ESTILOS = {
     "VillaPiedra": {"familia": "estate:MC:House", "tipo": "media", "piezas_h": 1},
 }
 PLANTA = 3.0
-MEDIA = 3.0                                    # media celda de la cuadricula de 6 m
-CRISTAL = .75                                  # lado de un cristal en metros
+MEDIA = 3.0                                    # half a cell of the 6 m grid
+CRISTAL = .75                                  # side of a pane in meters
 SOURCE = os.path.join(MOD, "Source")
 
-# ==================================================================== TEXTURAS
-ATLAS, CELDA, MARGEN, UTIL = 4096, 1024, 64, 896    # cada material: 6 x 6 m en 896 px + margen
-PPM = 200                                      # pixeles por metro de puertas y contraventanas
+# ==================================================================== TEXTURES
+ATLAS, CELDA, MARGEN, UTIL = 4096, 1024, 64, 896    # each material: 6 x 6 m in 896 px + margin
+PPM = 200                                      # pixels per meter of doors and shutters
 rng = np.random.default_rng(7)
-# casillas de 1024 px (columna, fila) fuera del cuadrante de ventanas (columnas 2-3, filas 0-1)
+# 1024 px squares (column, row) outside the window quadrant (columns 2-3, rows 0-1)
 CASILLAS = {"revoco": (0, 0), "blanco": (1, 0), "rustica": (0, 1), "piedra": (1, 1), "teja": (0, 2), "grava": (1, 2),
             "madera": (2, 2), "metal": (3, 2), "ladrillo": (0, 3)}
 CASILLA_FOTOS = [(1, 3), (2, 3), (3, 3)]
 
 
 def ruido(escala, n=UTIL):
-    """Ruido suave que se repite sin costura, entre 0 y 1."""
+    """Smooth noise that repeats without a seam, between 0 and 1."""
     f = np.fft.fftfreq(n)
     filtro = np.exp(-((f[:, None] ** 2 + f[None, :] ** 2) * (escala * 2.5) ** 2))
     r = np.real(np.fft.ifft2(np.fft.fft2(rng.standard_normal((n, n))) * filtro))
@@ -68,7 +68,7 @@ def ruido(escala, n=UTIL):
 
 
 def material(nombre):
-    """Devuelve color (0-255), relieve (metros aprox.), brillo (0-255), metal (0-255). Fila 0 = abajo."""
+    """Returns color (0-255), relief (meters approx.), smoothness (0-255), metal (0-255). Row 0 = bottom."""
     n = UTIL
     v, u = np.mgrid[0:n, 0:n] / n
     fino, medio, grueso = ruido(1), ruido(6), ruido(60)
@@ -91,7 +91,7 @@ def material(nombre):
         color = base * d[..., None] + np.array([176, 164, 146]) * (1 - d[..., None])
         color *= (.90 + .16 * grueso)[..., None]
         alto = d * .006 + fino * .002
-    elif nombre.startswith("vista"):                                 # obra vista: ladrillo largo, llaga fina
+    elif nombre.startswith("vista"):                                 # exposed brick: long brick, thin joint
         d, az, _, _ = piezas(22, 102, .012, .07, .5)
         base = np.array(LADRILLOS[nombre[6:]]) * (.80 + .34 * az + .08 * fino)[..., None]
         color = base * d[..., None] + np.array(LADRILLOS[nombre[6:]]) * .55 * (1 - d[..., None]) + 34 * (1 - d[..., None])
@@ -111,7 +111,7 @@ def material(nombre):
         color = np.array([176, 92, 60]) * ((.62 + .40 * lomo) * (.80 + .30 * az + .08 * fino))[..., None]
         color *= (1 - .45 * np.clip((fy - .9) * 10, 0, 1))[..., None]
         alto = lomo * .05 + (1 - fy) * .02
-    elif nombre == "grava":                                          # cubierta plana oscura
+    elif nombre == "grava":                                          # dark flat roof
         color = np.array([112, 98, 91]) * (.66 + .50 * fino + .16 * medio)[..., None]
         alto = fino * .012
     elif nombre == "metal":
@@ -125,7 +125,7 @@ def material(nombre):
     elif nombre == "grava":
         color = np.array([150, 147, 141]) * (.70 + .45 * fino + .12 * grueso)[..., None]
         alto = fino * .012
-    elif nombre == "rustica":                               # mamposteria irregular: celdas de Voronoi
+    elif nombre == "rustica":                               # irregular rubble masonry: Voronoi cells
         nx, ny = 14, 20
         px, py = rng.random((ny, nx)) * .7 + .15, rng.random((ny, nx)) * .7 + .15
         tono = rng.random((ny, nx))
@@ -144,14 +144,14 @@ def material(nombre):
                  + np.stack([az * 0, (az > .7) * -8, (az > .7) * -18], -1))
         color = color * junta[..., None] + np.array([170, 156, 132]) * (1 - junta[..., None])
         alto = junta * .02 + medio * .006
-    else:                                                   # blanco
+    else:                                                   # white
         color = np.array([238, 237, 233]) * (.94 + .04 * grueso + .03 * medio)[..., None]
         alto, brillo = fino * .0006, 60.0
     return color, alto, np.full((n, n), brillo), np.full((n, n), metal)
 
 
 class Dibujo:
-    """Imagen pequena (ventana, puerta...) en metros, origen abajo a la izquierda."""
+    """Small image (window, door...) in meters, origin at the bottom left."""
     def __init__(self, ancho, alto, color):
         self.w, self.h = round(ancho * PPM), round(alto * PPM)
         self.ancho, self.alto = ancho, alto
@@ -184,7 +184,7 @@ class Dibujo:
 
 
 def fotos():
-    """Puertas, garajes y contraventanas (nunca cristales: esos van en la rejilla)."""
+    """Doors, garages and shutters (never glass panes: those go in the grid)."""
     def tablones(ancho, alto, color, n, herrajes=False, travesanos=()):
         d = Dibujo(ancho, alto, tuple(c * .45 for c in color))
         p = ancho / n
@@ -263,7 +263,7 @@ def crear_atlas(tipo, ladrillo="rojizo"):
         alto[z], brillo[z], pendiente[z] = np.pad(d.a, g, mode="edge"), np.pad(d.s, g, mode="edge"), PPM
         zonas[nombre] = (ox + x, oy + y, d.w, d.h, d.ancho, d.alto)
         x, fila = x + d.w + 24, max(fila, d.h)
-    # cristales, justo donde el juego enciende la luz; el resto de la franja es marco
+    # panes, exactly where the game turns on the light; the rest of the strip is frame
     r = REJILLAS[tipo]
     zf = (slice(0, ATLAS // 4), slice(ATLAS // 2, ATLAS))
     color[zf], brillo[zf] = r.get("marco", (74, 50, 36)), 70
@@ -273,7 +273,7 @@ def crear_atlas(tipo, ladrillo="rojizo"):
             h, w = z[0].stop - z[0].start, z[1].stop - z[1].start
             yy, xx = np.mgrid[0:h, 0:w]
             vidrio = np.array([46, 58, 66]) * (.8 + .4 * yy / h + .08 * np.sin((xx + yy * .7) / 30))[..., None]
-            grupo = 4 if r["por"] == 2 else 2                        # visillo a los lados de cada ventana
+            grupo = 4 if r["por"] == 2 else 2                        # net curtain at the sides of each window
             pos = (i % grupo + xx / w) / grupo
             tela = np.array([164, 158, 144]) * (.80 + .16 * np.sin(xx / 5))[..., None]
             vidrio = np.where((np.abs(pos - .5) > .34)[..., None], tela * .8, vidrio)
@@ -286,7 +286,7 @@ def crear_atlas(tipo, ladrillo="rojizo"):
     mascara = np.stack([metal, uno, uno * 0, brillo], -1)
     mascara = mascara.reshape(ATLAS // 2, 2, ATLAS // 2, 2, 4).mean((1, 3))
     return zonas, {"albedo": color, "normal": normal, "mask": mascara,
-                   "tint": np.zeros((64, 64, 3))}           # negro: la ciudad no lo tine
+                   "tint": np.zeros((64, 64, 3))}           # black: the city does not tint it
 
 
 def escribir_png(ruta, datos):
@@ -302,14 +302,14 @@ def escribir_png(ruta, datos):
                 + trozo(b"IDAT", zlib.compress(filas.tobytes(), 6)) + trozo(b"IEND", b""))
 
 
-# ==================================================================== GEOMETRIA
+# ==================================================================== GEOMETRY
 LADOS = {"I": "W", "L": "WS", "H": "WE", "U": "WSN", "O": ""}
 EJES = {"W": ((-1, 0), (0, -1)), "S": ((0, -1), (1, 0)), "E": ((1, 0), (0, 1)), "N": ((0, 1), (-1, 0))}
 ZONAS = {}
 
 
 def cortar(poli, eje, valor, mayor):
-    """Recorta un poligono de vertices (x, y, z, u, v) por un plano eje = valor."""
+    """Clips a polygon of vertices (x, y, z, u, v) by a plane axis = value."""
     s = 1 if mayor else -1
     res = []
     for a, b in zip(poli, poli[1:] + poli[:1]):
@@ -323,7 +323,7 @@ def cortar(poli, eje, valor, mayor):
 
 
 def punto(lado, u, d, z):
-    """Punto de una fachada: u hacia la derecha visto desde la calle, d hacia fuera del muro."""
+    """Point of a facade: u to the right seen from the street, d outwards from the wall."""
     (nx, ny), (rx, ry) = EJES[lado]
     return (nx * (MEDIA + d) + rx * u, ny * (MEDIA + d) + ry * u, z)
 
@@ -339,7 +339,7 @@ class Malla:
         self.uv += uvs
 
     def poli(self, pts, uvm, mat):
-        """Poligono con un material: uvm en metros; se parte en las repeticiones de 6 m."""
+        """Polygon with a material: uvm in meters; it is split at the 6 m repeats."""
         poli = [tuple(p) + tuple(t) for p, t in zip(pts, uvm)]
         us, vs = [p[3] for p in poli], [p[4] for p in poli]
         ox, oy = ZONAS[mat]
@@ -364,11 +364,11 @@ class Malla:
                    [(a / ATLAS, b / ATLAS) for a, b in ((x, y), (x + w, y), (x + w, y + h), (x, y + h))])
 
     def cristales(self, lado, u0, z0, cols, filas, d, semilla=0):
-        """Ventana hecha con cristales enteros de la rejilla (cols x filas de 75 cm): asi se enciende de noche."""
+        """Window made of whole panes of the grid (cols x rows of 75 cm): that way it lights up at night."""
         r = ZONAS["rejilla"]
         por, paso = r["por"], CRISTAL / r["por"]
         lim = {}
-        for eje in "uv":                                             # cortes por el centro de cada marco
+        for eje in "uv":                                             # cuts through the center of each frame
             p = r[eje]
             m = (p[1][0] - p[0][1]) / 2
             lim[eje] = [p[0][0] - m] + [(a[1] + b[0]) / 2 for a, b in zip(p, p[1:])] + [p[-1][1] + m]
@@ -384,7 +384,7 @@ class Malla:
                            [(p0, q0), (p1, q0), (p1, q1), (p0, q1)])
 
     def cristales_plano(self, a, b, z0, cols, filas, semilla=0):
-        """Como cristales(), entre dos puntos (x, y) de planta, de izquierda a derecha vistos desde fuera."""
+        """Like cristales(), between two plan points (x, y), from left to right seen from outside."""
         n0 = len(self.v)
         self.cristales("S", 0, z0, cols, filas, 0, semilla)
         w = cols * CRISTAL
@@ -393,14 +393,14 @@ class Malla:
             self.v[k] = (a[0] + (b[0] - a[0]) * x / w, a[1] + (b[1] - a[1]) * x / w, z)
 
     def recorte_foto(self, lado, u0, u1, z0, z1, d, nombre):
-        """Parte superior izquierda de una foto, a escala real."""
+        """Top left part of a picture, at real scale."""
         x, y, w, h, an, al = ZONAS[nombre]
         a, b = x + w * min(1, (u1 - u0) / an), y + h * (1 - min(1, (z1 - z0) / al))
         self._cara([punto(lado, u0, d, z0), punto(lado, u1, d, z0), punto(lado, u1, d, z1), punto(lado, u0, d, z1)],
                    [(p / ATLAS, q / ATLAS) for p, q in ((x, b), (a, b), (a, y + h), (x, y + h))])
 
     def cinta(self, lado, planta, z0, z1, mat, z0i=None, planta_i=None):
-        """Banda vertical que sigue una planta [(u, d)...]; con planta_i, inclinada desde esa otra en z0."""
+        """Vertical band that follows a plan [(u, d)...]; with planta_i, sloping from that other one at z0."""
         largo = 0
         abajo = planta_i or planta
         for (a, b), (c, e), (ai, bi), (ci, ei) in zip(planta, planta[1:], abajo, abajo[1:]):
@@ -414,7 +414,7 @@ class Malla:
         self.poli([punto(lado, u, d, z) for u, d in q], [(u + 3, d) for u, d in q], mat)
 
     def caja(self, lado, u0, u1, z0, z1, d0, d1, mat, caras="ftbld", caida=0.0):
-        """Caja pegada a la fachada. f frente, t arriba, b abajo, l y d costados."""
+        """Box attached to the facade. f front, t top, b bottom, l and d sides."""
         P = lambda u, d, z: punto(lado, u, d, z)
         zt, zb = z1 - caida, z0 + caida
         if "f" in caras:
@@ -434,7 +434,7 @@ class Malla:
                       [(0, zb), (d1 - d0, z0), (d1 - d0, z1), (0, zt)], mat)
 
     def hueco(self, lado, u0, u1, z0, z1, fondo, mat):
-        """Caras interiores de un hueco (jambas, dintel y umbral)."""
+        """Inner faces of an opening (jambs, lintel and sill)."""
         P = lambda u, d, z: punto(lado, u, d, z)
         for q, a in (([P(u0, 0, z0), P(u0, -fondo, z0), P(u0, -fondo, z1), P(u0, 0, z1)], z1 - z0),
                      ([P(u1, -fondo, z0), P(u1, 0, z0), P(u1, 0, z1), P(u1, -fondo, z1)], z1 - z0),
@@ -453,13 +453,13 @@ class Malla:
 
 
 class Hueco:
-    """Abertura en un muro. z relativo al suelo de su planta. flecha > 0: arco en la parte alta."""
+    """Opening in a wall. z relative to the ground of its floor. flecha > 0: arch at the top."""
     def __init__(self, u0, z0, ancho, alto, clase, fondo=.20, flecha=0.0, **extra):
         self.u0, self.u1, self.z0, self.z1 = u0, u0 + ancho, z0, z0 + alto
         self.clase, self.fondo, self.flecha, self.extra = clase, fondo, flecha, extra
 
     def curva(self, n=6):
-        """Puntos (u, z) del borde superior, de izquierda a derecha."""
+        """Points (u, z) of the top edge, from left to right."""
         if not self.flecha:
             return [(self.u0, self.z1), (self.u1, self.z1)]
         a, f = (self.u1 - self.u0) / 2, self.flecha
@@ -493,7 +493,7 @@ class Pieza:
             m.muro(lado, u, h.u0, z, zt, mat)
             m.muro(lado, h.u0, h.u1, z, z + h.z0, mat)
             borde = [(a, z + b) for a, b in h.curva()]
-            for (a0, b0), (a1, b1) in zip(borde, borde[1:]):         # muro sobre el hueco y su intrados
+            for (a0, b0), (a1, b1) in zip(borde, borde[1:]):         # wall above the opening and its soffit
                 e = [(a0, b0), (a1, b1), (a1, zt), (a0, zt)]
                 m.poli([punto(lado, a, 0, b) for a, b in e], [(a + 3, b) for a, b in e], mat)
                 m.poli([punto(lado, a0, -h.fondo, b0), punto(lado, a1, -h.fondo, b1), punto(lado, a1, 0, b1), punto(lado, a0, 0, b0)],
@@ -533,7 +533,7 @@ class Pieza:
         elif h.clase == "puerta":
             foto = "puerta_" + self.tipo
             self.lejos.foto(lado, h.u0, h.u1, z, z + h.z1, .01, foto)
-            m.muro(lado, h.u0, h.u1, z, z + h.z1, "metal", -h.fondo)  # fondo oscuro del recibidor
+            m.muro(lado, h.u0, h.u1, z, z + h.z1, "metal", -h.fondo)  # dark back of the hallway
             d = -.22
             self.puerta = Malla()
             self.puerta.foto(lado, h.u0, h.u1, z, z + h.z1, d, foto)
@@ -541,8 +541,8 @@ class Pieza:
             q = [punto(lado, a, d - .05, b) for a, b in ((h.u1, z), (h.u0, z), (h.u0, z + h.z1), (h.u1, z + h.z1))]
             self.puerta._cara(q, [(a / ATLAS, b / ATLAS) for a, b in ((x + w, y), (x, y), (x, y + al), (x + w, y + al))])
             self.puerta.caja(lado, h.u0, h.u1, z, z + h.z1, d - .05, d, "madera", "ld")
-            self.bisagra = punto(lado, h.u0, d, z)                   # gira a izquierdas, hacia dentro
-        elif h.clase == "porche":                                    # garaje y puerta retranqueados
+            self.bisagra = punto(lado, h.u0, d, z)                   # turns to the left, inwards
+        elif h.clase == "porche":                                    # garage and door set back
             f, zt = -h.fondo, z + h.z1
             gu0, gu1, pu0, pu1 = -2.55, .45, 1.2, 2.15
             for a, b in ((h.u0, gu0), (gu1, pu0), (pu1, h.u1)):
@@ -554,7 +554,7 @@ class Pieza:
             self.lejos.foto(lado, gu0, gu1, z, z + 2.25, .02, "garaje_adosado")
             self.lejos.foto(lado, pu0, pu1, z, z + 2.15, .02, "puerta_adosado")
             P = lambda u, d, zz: punto(lado, u, d, zz)
-            fin = f - 1.1                                            # recibidor oscuro tras la puerta
+            fin = f - 1.1                                            # dark hallway behind the door
             m.muro(lado, pu0, pu1, z, z + 2.15, "metal", fin)
             for q in ([P(pu0, f, z), P(pu0, fin, z), P(pu0, fin, z + 2.15), P(pu0, f, z + 2.15)],
                       [P(pu1, fin, z), P(pu1, f, z), P(pu1, f, z + 2.15), P(pu1, fin, z + 2.15)],
@@ -578,7 +578,7 @@ class Pieza:
             barandilla(m, lado, h.u0 + .01, h.u1 - .01, -.06, z0, .16)
 
     def moldura(self, lado, h, z):
-        """Marco: dovelas en los arcos, dintel recto en los demas."""
+        """Frame: voussoirs on arches, straight lintel on the others."""
         m, a, s = self.cerca, .20, .035
         borde = h.curva()
         if h.flecha:
@@ -627,7 +627,7 @@ def balcon(p, lado, c, medio, vuelo, z):
 
 
 def tejadillo(p, lado, u0, u1, z, vuelo=.55):
-    """Visera de teja sobre puertas y garaje."""
+    """Tiled canopy over doors and garage."""
     P = lambda u, d, zz: punto(lado, u, d, zz)
     h = .32
     for m in (p.cerca, p.lejos):
@@ -639,23 +639,23 @@ def tejadillo(p, lado, u0, u1, z, vuelo=.55):
            [(0, 0), (u1 - u0, 0), (u1 - u0, vuelo), (0, vuelo)], "madera")
     m.poli([P(u0, 0, z - .09), P(u0, vuelo, z - .09), P(u0, vuelo, z), P(u0, 0, z + h)], [(0, 0), (vuelo, 0), (vuelo, .09), (0, .4)], "madera")
     m.poli([P(u1, vuelo, z - .09), P(u1, 0, z - .09), P(u1, 0, z + h), P(u1, vuelo, z)], [(0, 0), (vuelo, 0), (vuelo, .4), (0, .09)], "madera")
-    for u in (u0 + .12, u1 - .12):                                  # tornapuntas
+    for u in (u0 + .12, u1 - .12):                                  # braces
         m.caja(lado, u - .05, u + .05, z - .42, z - .09, 0, .12, "madera", "fbld")
 
 
-# ------------------------------------------------------------------ cubiertas
+# ------------------------------------------------------------------ roofs
 def distancia(lado, x, y):
     (nx, ny), _ = EJES[lado]
     return MEDIA - (nx * x + ny * y)
 
 
 def plana(p, H, bajo, abiertos, mat, alto=.38):
-    """Cubierta plana de grava con murete bajo: rincones y centro de las casas grandes."""
+    """Flat gravel roof with a low wall: inner corners and center of the large houses."""
     g = .22
     for m in (p.cerca, p.lejos):
         m.poli([(-3, -3, H), (3, -3, H), (3, 3, H), (-3, 3, H)], [(0, 0), (6, 0), (6, 6), (0, 6)], "grava")
         for s in abiertos or "WSEN":
-            v = .05 if abiertos else 0                               # la albardilla solo vuela hacia la calle
+            v = .05 if abiertos else 0                               # the coping only projects towards the street
             e = [(-3 - (v if t in abiertos else 0)) * k for t, k in
                  (({"W": "N", "S": "W", "E": "S", "N": "E"}[s], 1), ({"W": "S", "S": "E", "E": "N", "N": "W"}[s], -1))]
             z = H + alto
@@ -671,11 +671,11 @@ def plana(p, H, bajo, abiertos, mat, alto=.38):
 
 
 def cubierta(p, H, bajo, faldones, abiertos, mat, plano=True, PEND=.5, tope=3.0, ALERO=.38, canto="madera", canes=True, cruz=False):
-    """Tejado sobre una altura H. faldones: lados hacia los que cae el agua.
-    Lados abiertos: alero (o hastial si el agua no cae hacia ellos). Lados interiores: muro desde
-    'bajo' hasta el perfil del tejado, que solo se ve si la pieza vecina es mas baja.
-    cruz (piezas I y L): el agua del lado W sigue de largo y un hastial se cruza con ella, de modo que
-    los bordes interiores tienen el mismo perfil que los de las piezas vecinas."""
+    """Roof above a height H. faldones: sides the water runs down to.
+    Open sides: eaves (or gable if the water does not run towards them). Inner sides: wall from
+    'bajo' up to the roof profile, only visible if the next piece is lower.
+    cruz (I and L pieces): the slope of side W runs on and a gable crosses it, so that
+    the inner edges have the same profile as those of the neighboring pieces."""
     aleros = set(abiertos) | (set(faldones) - set(abiertos) if len(faldones) == 4 else set())
     ext = {s: (ALERO if s in aleros else 0) for s in "WSEN"}
     marco = [(-3 - ext["W"], -3 - ext["S"]), (3 + ext["E"], -3 - ext["S"]), (3 + ext["E"], 3 + ext["N"]), (-3 - ext["W"], 3 + ext["N"])]
@@ -690,7 +690,7 @@ def cubierta(p, H, bajo, faldones, abiertos, mat, plano=True, PEND=.5, tope=3.0,
         return [(x, y) for x, y, *_ in q]
     largo = math.hypot(1, PEND)
 
-    def antes(s, t):                                                 # donde el lado s queda mas cerca que el t
+    def antes(s, t):                                                 # where side s is closer than side t
         return (EJES[s][0][0] - EJES[t][0][0], EJES[s][0][1] - EJES[t][0][1], 0)
     if cruz:
         sur = [antes("W", "S")] if "S" in abiertos else []
@@ -722,7 +722,7 @@ def cubierta(p, H, bajo, faldones, abiertos, mat, plano=True, PEND=.5, tope=3.0,
         izq = {"W": "N", "S": "W", "E": "S", "N": "E"}[s]
         der = {"W": "S", "S": "E", "E": "N", "N": "W"}[s]
         a, b = ext[izq], ext[der]
-        if s in aleros and s in faldones and not (cruz and s == "W"):  # alero con canecillos
+        if s in aleros and s in faldones and not (cruz and s == "W"):  # eaves with modillions
             z1 = H - PEND * ALERO
             for m in (p.cerca, p.lejos):
                 m.muro(s, -3 - a, 3 + b, z1 - .10, z1, canto, ALERO)
@@ -732,7 +732,7 @@ def cubierta(p, H, bajo, faldones, abiertos, mat, plano=True, PEND=.5, tope=3.0,
                 for i in range(6):
                     u = -2.5 + i
                     p.cerca.caja(s, u - .05, u + .05, z1 - .24, z1 - .10, 0, ALERO - .08, "madera", "fbld")
-        elif s in aleros:                                            # hastial: muro en punta y borde de teja
+        elif s in aleros:                                            # gable: pointed wall and tiled edge
             def perf(u):
                 return alto(*punto(s, u, 0, 0)[:2])
             c = [(-3, H), (3, H)]
@@ -748,14 +748,14 @@ def cubierta(p, H, bajo, faldones, abiertos, mat, plano=True, PEND=.5, tope=3.0,
                            [(u0 + 3, 0), (u1 + 3, 0), (u1 + 3, .14), (u0 + 3, .14)], canto)
                 p.cerca.poli([punto(s, u0, 0, z0 - .14), punto(s, u1, 0, z1 - .14), punto(s, u1, ALERO, z1 - .14), punto(s, u0, ALERO, z0 - .14)],
                              [(u0 + 3, 0), (u1 + 3, 0), (u1 + 3, ALERO), (u0 + 3, ALERO)], canto)
-        if s not in abiertos:                                        # medianera, del mismo material que el muro
+        if s not in abiertos:                                        # party wall, in the same material as the wall
             perfil = [(3, H), (3, alto(*punto(s, 3, 0, 0)[:2])), (0, alto(*punto(s, 0, 0, 0)[:2])), (-3, alto(*punto(s, -3, 0, 0)[:2])), (-3, H)]
             tri = [q for k, q in enumerate(perfil) if math.dist(q, perfil[k - 1]) > 1e-4]
             for m in (p.cerca, p.lejos):
                 m.muro(s, -3, 3, bajo, H, mat)
                 if len(tri) > 2 and max(z for _, z in tri) > H + .01:
                     m.poli([punto(s, u, 0, z) for u, z in tri], [(u + 3, z) for u, z in tri], mat)
-            if H - bajo > 2.5:                                       # ventanita sobre el tejado vecino
+            if H - bajo > 2.5:                                       # small window above the neighboring roof
                 for m in (p.cerca, p.lejos):
                     m.cristales(s, -.375, H - 1.05, 1, 1, .01, 1)
                 p.cerca.caja(s, -.5, .5, H - 1.15, H - 1.05, 0, .08, p.remate)
@@ -773,9 +773,9 @@ def chimenea(p, H, x, y, mat, alto=2.25):
                 m.muro(s, u - .14, u + .14, z1 - .36, z1 - .12, "metal", d + .305)
 
 
-# ------------------------------------------------------------------ casa baja (LC)
+# ------------------------------------------------------------------ lower class house (LC)
 def casa_baja(p, sub, forma, abiertos, calle):
-    """Dos plantas, con cuerpos bajos de una: blanca, zocalo rustico y arcos de ladrillo."""
+    """Two floors, with low parts of one: white, rustic base and brick arches."""
     if forma == "O":
         plana(p, 6 + 6 * .36 - .28, 2.6, "", "blanco", .30)
         return
@@ -800,7 +800,7 @@ def casa_baja(p, sub, forma, abiertos, calle):
         p.planta(lado, 0, "blanco", abajo)
         zocalos = [(-3, 3)] if lado != calle else [(.05 + .2, 1.52)]
         cortes = sorted((h.u0 - .2, h.u1 + .2) for h in abajo if h.z0 < .8) if lado != calle else []
-        for a, b in zocalos:                                         # zocalo de mamposteria
+        for a, b in zocalos:                                         # rubble masonry base
             for c0, c1 in cortes:
                 p.cerca.caja(lado, a, c0, 0, .8, 0, .06, "rustica", "ftd")
                 a = c1
@@ -816,20 +816,20 @@ def casa_baja(p, sub, forma, abiertos, calle):
                 tejadillo(p, lado, -2.4, 2.4 if lado == calle else 2.2, 2.92 if lado == calle else 2.86)
     if una:
         cubierta(p, H, 2.6, "SN" if forma == "U" else abiertos, abiertos, "blanco", tope=6.0)
-    else:                                                            # dos aguas; en 1 y 4, con hastial cruzado
+    else:                                                            # two slopes; in 1 and 4, with a crossed gable
         cubierta(p, H, 2.6, "SN" if forma == "U" else abiertos, abiertos, "blanco", PEND=.36, tope=6.0,
                  cruz=sub in (1, 4) and forma in "IL")
     if sub in (0, 5):
         chimenea(p, H, 1.4, .9, "blanco", 2.9)
 
 
-# ------------------------------------------------------------------ casa media (MC)
+# ------------------------------------------------------------------ middle class house (MC)
 def casa_media(p, sub, forma, abiertos, calle):
-    """Tres plantas, con cuerpos de dos: planta baja de piedra, revoco y galeria de arcos."""
+    """Three floors, with parts of two: stone ground floor, render and arched gallery."""
     if forma == "O":
         plana(p, 9 + 6 * .36 - .28, 5.6, "", "revoco", .30)
         return
-    dos = sub == 2 and forma != "H"                                  # cuerpos bajos, con teja hasta el muro alto
+    dos = sub == 2 and forma != "H"                                  # low parts, tiled up to the high wall
     pisos = 2 if dos else 3
     H = pisos * PLANTA
     for i, lado in enumerate(abiertos):
@@ -854,7 +854,7 @@ def casa_media(p, sub, forma, abiertos, calle):
                         [ventana(c, .95, 1, 2, sem + 2, True) for c in (-1.15, 0, 1.15)]][k]]
         for n in range(pisos):
             p.planta(lado, n, "rustica" if n == 0 else "revoco", plantas[n])
-        p.cerca.caja(lado, -3, 3, PLANTA - .10, PLANTA + .06, 0, .07, "piedra", "ftb", .01)   # imposta
+        p.cerca.caja(lado, -3, 3, PLANTA - .10, PLANTA + .06, 0, .07, "piedra", "ftb", .01)   # string course
         p.lejos.muro(lado, -3, 3, PLANTA - .10, PLANTA + .06, "piedra", .015)
         if lado == calle:
             balcon(p, lado, 0, 2.2, .75, PLANTA + .02)
@@ -862,16 +862,16 @@ def casa_media(p, sub, forma, abiertos, calle):
             balcon(p, lado, 0, 1.15, .75, PLANTA + .02)
     if dos:
         cubierta(p, H, 5.6, "SN" if forma == "U" else abiertos, abiertos, "revoco", tope=6.0)
-    else:                                                            # dos aguas; en 0 y 5, con hastial cruzado
+    else:                                                            # two slopes; in 0 and 5, with a crossed gable
         cubierta(p, H, 5.6, "SN" if forma == "U" else abiertos, abiertos, "revoco", PEND=.36, tope=6.0,
                  cruz=sub in (0, 5) and forma in "IL")
     if sub in (1, 3):
         chimenea(p, H, 1.4, .9, "rustica", 2.9)
 
 
-# ------------------------------------------------------------------ adosado catalan (MC)
+# ------------------------------------------------------------------ Catalan terraced house (MC)
 def balcon_macizo(p, lado, c, w, z, mat, vuelo=.9):
-    """Balcon con peto macizo, frente en chaflan y barandilla blanca de tubo."""
+    """Balcony with solid parapet, chamfered front and white tube railing."""
     pl = [(c - w, 0), (c - w, vuelo * .5), (c - w + .55, vuelo), (c + w - .55, vuelo), (c + w, vuelo * .5), (c + w, 0)]
     dentro = [(c - w + .1, 0), (c - w + .1, vuelo * .45), (c - w + .6, vuelo - .1), (c + w - .6, vuelo - .1), (c + w - .1, vuelo * .45), (c + w - .1, 0)]
     m = p.cerca
@@ -881,11 +881,11 @@ def balcon_macizo(p, lado, c, w, z, mat, vuelo=.9):
     m.tapa(lado, pl[::-1], z - .30, "blanco", False)
     m.tapa(lado, dentro[::-1], z + .08, "ladrillo")
     m.cinta(lado, dentro[::-1], z + .08, z + .72, "revoco")
-    for (a, b), (e, f), (g, h), (i, j) in zip(pl, pl[1:], dentro, dentro[1:]):     # albardilla
+    for (a, b), (e, f), (g, h), (i, j) in zip(pl, pl[1:], dentro, dentro[1:]):     # coping
         m.poli([punto(lado, a, b, z + .72), punto(lado, e, f, z + .72), punto(lado, i, j, z + .72), punto(lado, g, h, z + .72)],
                [(0, 0), (1, 0), (1, .1), (0, .1)], "blanco")
     eje = [((a + g) / 2, (b + h) / 2) for (a, b), (g, h) in zip(pl, dentro)]
-    for z0 in (.84, 1.02):                                           # tubos, vistos por fuera y por dentro
+    for z0 in (.84, 1.02):                                           # tubes, seen from outside and from inside
         m.cinta(lado, eje, z + z0, z + z0 + .045, "blanco")
         m.cinta(lado, [(u + (.03 if u < c else -.03), max(0, d - .03)) for u, d in eje][::-1], z + z0, z + z0 + .045, "blanco")
     for a, b in eje[1:5]:
@@ -894,7 +894,7 @@ def balcon_macizo(p, lado, c, w, z, mat, vuelo=.9):
 
 
 def mirador(p, lado, c, z, sem, filas=2, faldon=.40, mat_bajo="blanco"):
-    """Mirador poligonal blanco: 1,5 m de frente y dos costados en chaflan de 75 cm."""
+    """White polygonal bay window: 1.5 m front and two chamfered sides of 75 cm."""
     v, z1 = .55, z + filas * CRISTAL
     pl = [(c - 1.26, 0), (c - .75, v), (c + .75, v), (c + 1.26, 0)]
     for m in (p.cerca, p.lejos):
@@ -907,12 +907,12 @@ def mirador(p, lado, c, z, sem, filas=2, faldon=.40, mat_bajo="blanco"):
     m.cinta(lado, borde, z - .07, z, "blanco")
     m.cinta(lado, borde, z1 + .10, z1 + .18, "blanco")
     m.tapa(lado, borde[::-1], z1 + .10, "blanco", False)
-    for (a, b), (e, f) in zip(borde, borde[1:]):                     # tejadillo
+    for (a, b), (e, f) in zip(borde, borde[1:]):                     # small roof
         m.poli([punto(lado, a, b, z1 + .18), punto(lado, e, f, z1 + .18), punto(lado, c, 0, z1 + .42)], [(0, 0), (1, 0), (.5, .6)], "blanco")
 
 
 def casa_adosada(p, sub, forma, abiertos, calle):
-    """Tres plantas de obra vista. Los extremos acaban en hastial y siguen la cumbrera de las piezas del centro."""
+    """Three floors of exposed brick. The ends finish in a gable and follow the ridge of the middle pieces."""
     H, muro = 9.0, "vista"
     tejado = dict(PEND=.36, tope=6.0, ALERO=.50, canto="blanco", canes=False)
     if forma == "O":
@@ -922,7 +922,7 @@ def casa_adosada(p, sub, forma, abiertos, calle):
                                            cols=a, filas=b, sem=s, marco=False, contra=False, persiana=per)
     for i, lado in enumerate(abiertos):
         sem, k = sub * 5 + i * 3, (sub + i) % 4
-        ciego = forma == "U" and lado != "W"                         # testero lateral, casi sin ventanas
+        ciego = forma == "U" and lado != "W"                         # side end wall, almost without windows
         balcones, miradores = [], []
         if lado == calle:
             entrada = Hueco(-2.7, 0, 5.4, 2.55, "porche", .85, .55 if sub == 5 else 0, marco=sub == 5)
@@ -943,9 +943,9 @@ def casa_adosada(p, sub, forma, abiertos, calle):
                          [(0, 4.0, 2, .8, "blanco"), (0, 7.0, 2, 1.32, muro)]][k]
         for n in range(3):
             p.planta(lado, n, muro, plantas[n])
-        p.cerca.caja(lado, -3, 3, 5.88, 6.04, 0, .06, "piedra", "ftb", .01)                   # imposta clara
+        p.cerca.caja(lado, -3, 3, 5.88, 6.04, 0, .06, "piedra", "ftb", .01)                   # light string course
         p.lejos.muro(lado, -3, 3, 5.88, 6.04, "piedra", .015)
-        if lado == calle and sub == 4:                               # machones claros
+        if lado == calle and sub == 4:                               # light piers
             for a, b in ((-2.98, -2.70), (2.70, 2.98)):
                 p.cerca.caja(lado, a, b, 0, 5.88, 0, .06, "piedra", "fld")
                 p.lejos.muro(lado, a, b, 0, 5.88, "piedra", .015)
@@ -962,14 +962,14 @@ def hacer_pieza(tipo, sub, forma):
     p, abiertos = Pieza(tipo), LADOS[forma]
     calle = None
     if sub >= 4 and forma != "O":
-        calle = "S" if (sub, forma) == (5, "L") else "W"             # s5_L: SUPUESTO, falta verlo en el juego
+        calle = "S" if (sub, forma) == (5, "L") else "W"             # s5_L: ASSUMPTION, still to be seen in the game
     {"baja": casa_baja, "media": casa_media, "adosado": casa_adosada}[tipo](p, sub, forma, abiertos, calle)
     return p
 
 
-# ==================================================================== MONTAJE Y EXPORTACION
+# ==================================================================== ASSEMBLY AND EXPORT
 def huecos_de_la_plantilla(familia, piezas_h):
-    """Lista de piezas con modelo propio, del contract.json exportado por el juego si existe."""
+    """List of pieces with their own model, from the contract.json exported by the game if it exists."""
     base = os.path.join(SOURCE, "Templates", "building")
     nombre = familia.replace("estate:", "").replace(":", " ")
     for carpeta in sorted(os.listdir(base)) if os.path.isdir(base) else []:
@@ -1054,7 +1054,7 @@ def main():
         for clave, datos in texturas.items():
             mapas[clave] = f"{item}_{clave}.png"
             escribir_png(os.path.join(SOURCE, mapas[clave]), datos)
-        for otro in ESTILOS:                                         # los nombres de pieza se repiten entre estilos
+        for otro in ESTILOS:                                         # piece names repeat between styles
             limpiar(otro)
         ids, carpeta = huecos_de_la_plantilla(e["familia"], e["piezas_h"])
         objetos, informe = montar(item, e["tipo"], ids)

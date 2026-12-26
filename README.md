@@ -32,7 +32,7 @@ Ideas, design and in-game testing by **Veletti**. Made with the [official moddin
 - **Buildings:** run the script in `Source/Scripts` with Blender (made with Blender 5.x). It writes the models and, for houses and blocks, the textures. Then build the mod inside the game or with `-modbuild`.
 - **Landmarks 5 to 8** share one script, `buildings/landmarks-script/generar_monumentos.py`. Choose one with `--monumento`.
 
-Code comments are in Spanish.
+Code comments are in English. In the Blender scripts, names, options and on-screen messages are still in Spanish.
 
 ## Not included
 

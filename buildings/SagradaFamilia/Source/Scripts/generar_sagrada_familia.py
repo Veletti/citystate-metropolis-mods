@@ -1,23 +1,23 @@
 # -*- coding: utf-8 -*-
 """
-Sagrada Familia para Citystate Metropolis (prop gigante).
+Sagrada Familia for Citystate Metropolis (giant prop).
 
-Uso (Blender 4.x o 5.x):
-  blender --background --python generar_sagrada_familia.py -- --salida "C:\\ruta\\Source"
-Opciones:
-  --atlas carpeta   carpeta con Prop_0_albedo.png (solo para verla con textura en Blender)
-  --escala 1.0      1.0 = 20x16 cuadros (120 x 96 m); 0.5 = 10x8 cuadros (60 x 48 m)
-  --sin-luces       ventanas sin luz de noche
-  --sin-plazas      quita las plazas laterales: 20x12 cuadros en vez de 20x16
-  --nombre X        nombre de los FBX (X.fbx y X_far.fbx)
-  --sin-exportar    solo crea la escena
+Use (Blender 4.x or 5.x):
+  blender --background --python generar_sagrada_familia.py -- --salida "C:\\path\\Source"
+Options:
+  --atlas folder    folder with Prop_0_albedo.png (only to see it textured in Blender)
+  --escala 1.0      scale: 1.0 = 20x16 cells (120 x 96 m); 0.5 = 10x8 cells (60 x 48 m)
+  --sin-luces       windows without night light
+  --sin-plazas      removes the side plazas: 20x12 cells instead of 20x16
+  --nombre X        name of the FBX files (X.fbx and X_far.fbx)
+  --sin-exportar    only creates the scene
 
-Ejes: el frente (fachada de la Gloria) mira a -Y; el Nacimiento a +X; la Pasion a -X.
-El origen es el centro de la base, a ras de suelo. 1 unidad = 1 metro.
+Axes: the front (Glory facade) faces -Y; the Nativity faces +X; the Passion faces -X.
+The origin is the center of the base, at ground level. 1 unit = 1 meter.
 """
 import bpy, math, random, sys, os
 
-# ------------------------------------------------------------------ opciones
+# ------------------------------------------------------------------ options
 def opcion(nombre, defecto=None):
     a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     return a[a.index(nombre) + 1] if nombre in a else defecto
@@ -31,16 +31,16 @@ NOMBRE = opcion("--nombre", "SagradaFamilia")
 LUCES  = not bandera("--sin-luces")
 PLAZAS = not bandera("--sin-plazas")
 
-# ------------------------------------------------------------------ zonas del atlas Prop_0
-# (columna0, fila0, columna1, fila1) en celdas de 8x8, fila 0 arriba; metros que cubre el ancho.
-# Elegidas mirando el atlas real del juego (diciembre de 2026).
+# ------------------------------------------------------------------ zones of the Prop_0 atlas
+# (column0, row0, column1, row1) in cells of 8x8, row 0 at the top; meters covered by the width.
+# Chosen by looking at the game's real atlas (December 2026).
 ZONAS = {
-    "piedra":   (3.03, 5.03, 3.97, 5.97, 6.0),    # silleria beis: naves, claustro
-    "vieja":    (5.03, 1.05, 5.97, 1.30, 6.0),    # arenisca tostada: Nacimiento
-    "clara":    (4.04, 4.64, 4.96, 4.96, 6.0),    # piedra crema: torres, naves, Pasion y Gloria
-    "lisa":     (4.10, 4.655, 4.90, 4.765, 8.0),  # la parte limpia de la crema: linternas de la Gloria
-    "luz":      (4.365, 6.12, 4.455, 6.36, 2.0),  # cristal que brilla en el mapa de emision (farol del juego)
-    "hueco":    (6.10, 3.30, 6.90, 3.90, 6.0),    # hueco de los campanarios lejanos: torres, Pasion y Gloria
+    "piedra":   (3.03, 5.03, 3.97, 5.97, 6.0),    # beige ashlar: naves, cloister
+    "vieja":    (5.03, 1.05, 5.97, 1.30, 6.0),    # tan sandstone: Nativity
+    "clara":    (4.04, 4.64, 4.96, 4.96, 6.0),    # cream stone: towers, naves, Passion and Glory
+    "lisa":     (4.10, 4.655, 4.90, 4.765, 8.0),  # the clean part of the cream one: lanterns of the Glory
+    "luz":      (4.365, 6.12, 4.455, 6.36, 2.0),  # glass that glows in the emission map (a street lamp of the game)
+    "hueco":    (6.10, 3.30, 6.90, 3.90, 6.0),    # opening of the far bell towers: towers, Passion and Glory
     "tejado":   (7.03, 4.05, 7.97, 4.97, 6.0),
     "suelo":    (2.03, 5.52, 2.97, 5.97, 5.0),
     "oscuro":   (6.10, 3.30, 6.90, 3.90, 6.0),
@@ -49,24 +49,24 @@ ZONAS = {
     "rojo":     (3.53, 4.53, 3.72, 4.68, 3.0),
     "dorado":   (3.80, 4.73, 3.95, 4.84, 3.0),
     "verde":    (4.05, 7.05, 4.95, 7.95, 5.0),
-    "canto":    (6.04, 4.06, 6.96, 4.34, 5.0),    # canto oscuro de los escalones
+    "canto":    (6.04, 4.06, 6.96, 4.34, 5.0),    # dark edge of the steps
     "bronce":   (4.03, 2.05, 4.45, 2.45, 3.0),
     "lamas":    (4.03, 2.05, 4.45, 2.45, 3.0),
 }
 Z = math.pi
 random.seed(1882)
 
-# ------------------------------------------------------------------ constructor de malla
+# ------------------------------------------------------------------ mesh builder
 _azar = random.Random(7)
 def cristal(p=0.5):
-    """Zona de una ventana: encendida de noche con probabilidad p."""
+    """Zone of a window: lit at night with probability p."""
     return "luz" if LUCES and _azar.random() < p else "vidrio"
 
 class Malla:
     def __init__(s):
         s.v, s.f, s.uv, s.z = [], [], [], []
     def cara(s, pts, zona, uv=None):
-        """pts en sentido antihorario visto desde fuera; uv en metros, o None = proyeccion."""
+        """pts counterclockwise seen from outside; uv in meters, or None = projection."""
         n = len(s.v)
         s.v += [tuple(p) for p in pts]
         s.f.append(tuple(range(n, n + len(pts))))
@@ -106,13 +106,13 @@ def proyectar(pts):
     return [(punto(p, d), p[2]) for p in pts]
 
 def encajar(uv, zona):
-    """Mete la cara en su zona del atlas: sin deformar, y espejando en cada repeticion para que case."""
+    """Fits the face into its zone of the atlas: undistorted, and mirrored at each repeat so that it matches."""
     c0, r0, c1, r1, metros = ZONAS[zona]
     ancho, alto = (c1 - c0) / 8, (r1 - r0) / 8
     mu, mv = metros, metros * alto / ancho
     us, vs = [p[0] for p in uv], [p[1] for p in uv]
     du, dv = max(us) - min(us), max(vs) - min(vs)
-    k = max(1.0, du / mu, dv / mv)                      # cara mas grande que la zona: se reduce entera
+    k = max(1.0, du / mu, dv / mv)                      # face larger than the zone: scaled down whole
     mu *= k; mv *= k
     def eje(xs, m):
         medio = (min(xs) + max(xs)) / 2
@@ -124,9 +124,9 @@ def encajar(uv, zona):
     ru, rv = eje(us, mu), eje(vs, mv)
     return [(c0 / 8 + u * ancho, 1 - r1 / 8 + v * alto) for u, v in zip(ru, rv)]
 
-# ------------------------------------------------------------------ piezas basicas
+# ------------------------------------------------------------------ basic pieces
 def caja(m, x0, x1, y0, y1, z0, z1, zona, tapa=None, sin=""):
-    """sin: caras que no se ven ('b' base, 't' tapa, 'n','s','e','o')."""
+    """sin: faces that are not seen ('b' base, 't' top, 'n','s','e','o' = north, south, east, west)."""
     P = lambda x, y, z: (x, y, z)
     c = {"s": [P(x0,y0,z0),P(x1,y0,z0),P(x1,y0,z1),P(x0,y0,z1)],
          "e": [P(x1,y0,z0),P(x1,y1,z0),P(x1,y1,z1),P(x1,y0,z1)],
@@ -142,7 +142,7 @@ def anillo(cx, cy, z, r, n, fase=0.0):
     return [(cx + r * math.cos(fase + 2*Z*i/n), cy + r * math.sin(fase + 2*Z*i/n), z) for i in range(n)]
 
 def torno(m, cx, cy, perfil, n, zona, fase=0.0, tapa=True, zonas=None, giro=0.0):
-    """perfil: [(z, r)] de abajo arriba. zonas: una por tramo."""
+    """perfil: [(z, r)] from bottom to top. zonas: one per stretch."""
     prev = anillo(cx, cy, perfil[0][0], perfil[0][1], n, fase)
     for k in range(1, len(perfil)):
         z, r = perfil[k]; z0, r0 = perfil[k-1]
@@ -166,7 +166,7 @@ def bola(m, cx, cy, cz, rx, rz, zona, n=8, h=4):
     torno(m, cx, cy, [(cz - rz*math.cos(Z*k/h), rx*math.sin(Z*k/h)) for k in range(h+1)], n, zona, tapa=False)
 
 def viga(m, p, q, r0, r1, zona, n=6):
-    """Columna inclinada de p a q."""
+    """Slanted column from p to q."""
     d = unidad(resta(q, p))
     a = unidad(cruz(d, (0, 0, 1) if abs(d[2]) < 0.9 else (1, 0, 0))); b = cruz(d, a)
     L = math.sqrt(punto(resta(q, p), resta(q, p)))
@@ -182,7 +182,7 @@ def viga(m, p, q, r0, r1, zona, n=6):
                    [(u0, L*t/k), (u1, L*t/k), (u1, L*(t+1)/k), (u0, L*(t+1)/k)])
 
 class Marco:
-    """Plano de fachada: o = punto base, d = derecha (vista desde fuera), n = hacia fuera."""
+    """Facade plane: o = base point, d = right (seen from outside), n = outwards."""
     def __init__(s, o, ang):
         s.o = o; s.n = (math.cos(ang), math.sin(ang), 0.0); s.d = (-s.n[1], s.n[0], 0.0)
     def __call__(s, x, z, fuera=0.0):
@@ -192,14 +192,14 @@ def poli(m, M, pts, fuera, zona):
     m.cara([M(x, z, fuera) for x, z in pts], zona, [(x, z) for x, z in pts])
 
 def extruido(m, M, pts, f0, f1, zona, canto=None):
-    """Poligono de fachada con grosor (f1 = cara de fuera)."""
+    """Facade polygon with thickness (f1 = outer face)."""
     poli(m, M, pts, f1, zona)
     for i in range(len(pts)):
         a, b = pts[i], pts[(i+1) % len(pts)]
         m.cara([M(*a, f1), M(*a, f0), M(*b, f0), M(*b, f1)], canto or zona)
 
 def arco(ancho, alto, punta=1.25, n=8):
-    """Contorno de ventana apuntada: antihorario desde abajo a la izquierda."""
+    """Outline of a pointed window: counterclockwise from the bottom left."""
     a = ancho / 2; h = alto - a * punta
     pts = [(-a, 0), (a, 0)]
     for i in range(n + 1):
@@ -208,7 +208,7 @@ def arco(ancho, alto, punta=1.25, n=8):
     return pts
 
 def ventana(m, M, x, z, ancho, alto, zona="piedra", grosor=0.45, n=6, vidrio=None, parteluz=True):
-    """Cristal al fondo y un marco en relieve alrededor."""
+    """Glass at the back and a frame in relief around it."""
     c = [(x + px, z + pz) for px, pz in arco(ancho, alto, n=n)]
     poli(m, M, c, 0.06, vidrio or cristal(.6))
     g = 0.16 * ancho
@@ -241,7 +241,7 @@ def roseton(m, M, x, z, r, zona="piedra", grosor=0.45, n=12):
                     (x+d[0]*r+q[0]*w, z+d[1]*r+q[1]*w), (x+d[0]*r*.25+q[0]*w, z+d[1]*r*.25+q[1]*w)], grosor*0.5, zona)
 
 def fruta(m, x, y, z, k, i, lejos=False):
-    """Remate de frutas de mosaico de los hastiales."""
+    """Mosaic fruit finial of the gables."""
     zona = ("rojo", "dorado", "verde", "dorado")[i % 4]
     torno(m, x, y, [(z, 0.35*k), (z + 0.9*k, 0.55*k)], 6, "clara")
     if lejos:
@@ -256,22 +256,22 @@ def pinaculo(m, x, y, z, r, h, zona="piedra", punta="blanco", n=6):
     torno(m, x, y, [(z, r), (z + h*0.45, r*0.85), (z + h*0.5, r*1.15), (z + h*0.92, r*0.12)], n, zona, tapa=False)
     bola(m, x, y, z + h*0.95, r*0.38, h*0.06 + r*0.2, punta, 5, 3)
 
-# ------------------------------------------------------------------ campanarios (12)
+# ------------------------------------------------------------------ bell towers (12)
 def radio_campanario(t, r):
-    """t: 0 en el arranque, 1 en la base del pinaculo: silueta parabolica."""
+    """t: 0 at the bottom, 1 at the base of the pinnacle: parabolic silhouette."""
     return r * (1.0 - 0.62 * t ** 2.1)
 
 def campanario(m, x, y, alto, r, zona="vieja", lejos=False, color="rojo", z0=0.0):
-    zp = alto * 0.80                       # donde empieza el pinaculo
-    zb = 34.0 + (alto - 98) * 0.25         # donde empiezan los huecos
-    zs1 = zb + 12.0                        # hasta aqui, ranuras altas; despues, reja de huecos
+    zp = alto * 0.80                       # where the pinnacle starts
+    zb = 34.0 + (alto - 98) * 0.25         # where the openings start
+    zs1 = zb + 12.0                        # up to here, tall slots; after that, a grid of openings
     n = 12
     R = lambda z: radio_campanario(max(0.0, (z - 20.0) / (zp - 20.0)), r)
     if lejos:
         zs = [z0, 20, zb] + [zb + (zp - zb) * k / 6 for k in range(1, 7)]
         torno(m, x, y, [(z, R(z)) for z in zs], 8, zona)
         k = max(8, round((zp - zs1) / 2.15)); paso = (zp - zs1) / k
-        for i in range(8):                     # huecos pintados sobre cada cara, fila a fila
+        for i in range(8):                     # openings painted on each face, row by row
             M8 = Marco((x, y, 0), 2*Z*(i + .5)/8)
             for za, zc, w, n8 in [(zb + .5, zs1 - 1.2, .11, 2)] + [(zs1 + paso*(q + .45), zs1 + paso*(q + 1.0), .10, 2) for q in range(k)]:
                 cosa = math.cos(Z/8)
@@ -283,7 +283,7 @@ def campanario(m, x, y, alto, r, zona="vieja", lejos=False, color="rojo", z0=0.0
         zs = [z0 + (zb - z0) * k / 7 for k in range(8)]
         torno(m, x, y, [(z, R(z)) for z in zs], n, zona)
         k = max(8, round((zp - zs1) / 2.15)); paso = (zp - zs1) / k
-        # nucleo oscuro; delante, fajas horizontales y nervios que dejan huecos cuadrados
+        # dark core; in front, horizontal strips and ribs that leave square openings
         nuc = [zb, zb + 6] + [zs1 + paso*i for i in range(0, k, 4)] + [zp]
         torno(m, x, y, [(z, R(z) * 0.74) for z in nuc], n, "oscuro", fase=Z/n)
         for za in [zs1 - 0.9] + [zs1 + paso*i for i in range(1, k)]:
@@ -301,12 +301,12 @@ def campanario(m, x, y, alto, r, zona="vieja", lejos=False, color="rojo", z0=0.0
                 m.cara([pt(A,1.06,-1), pt(A,1.06,1), pt(B,1.06,1), pt(B,1.06,-1)], zona)
                 m.cara([pt(A,1.06,1), pt(A,0.72,1), pt(B,0.72,1), pt(B,1.06,1)], zona)
                 m.cara([pt(A,0.72,-1), pt(A,1.06,-1), pt(B,1.06,-1), pt(B,0.72,-1)], zona)
-    # pinaculo de mosaico: cuello, cuerpo nudoso, disco con cruz y bolas blancas
+    # mosaic pinnacle: neck, knotted body, disc with a cross and white balls
     H = alto - zp; q = R(zp); f = 6 if lejos else 8
     torno(m, x, y, [(zp, q*1.15), (zp + H*0.05, q*1.15), (zp + H*0.09, q*0.80), (zp + H*0.24, q*0.66), (zp + H*0.29, q*0.95), (zp + H*0.35, q*0.62),
                     (zp + H*0.44, q*0.52), (zp + H*0.49, q*0.80), (zp + H*0.55, q*0.46), (zp + H*0.68, q*0.34)], f, zona,
           zonas=[zona, zona, "clara", "clara", color, "clara", "clara", "dorado", "clara"], giro=0.0 if lejos else Z/f)
-    a = 0.0 if abs(x) > abs(y) and abs(x) > 20 else Z/2      # el disco mira hacia la calle
+    a = 0.0 if abs(x) > abs(y) and abs(x) > 20 else Z/2      # the disc faces the street
     M = Marco((x, y, zp + H*0.80), a if (x > 0 or a) else Z)
     D = 2.05
     nn = 8 if lejos else 12
@@ -325,9 +325,9 @@ def campanario(m, x, y, alto, r, zona="vieja", lejos=False, color="rojo", z0=0.0
     torno(m, x, y, [(zp + H*0.68, q*0.34), (alto - 0.9, 0.3)], 5, "dorado", tapa=False)
     bola(m, x, y, alto - 0.65, 0.7, 0.7, "blanco", 6, 3)
 
-# ------------------------------------------------------------------ torres centrales
+# ------------------------------------------------------------------ central towers
 def torre_facetada(m, x, y, z0, z1, r0, r1, n, pisos, zona="clara", lejos=False, curva=1.5):
-    """Panos triangulares alternos, con ventanas triangulares, como las torres centrales."""
+    """Alternating triangular panels, with triangular windows, like the central towers."""
     R = lambda t: r1 + (r0 - r1) * (1 - t ** curva)
     niveles = []
     for k in range(pisos + 1):
@@ -339,7 +339,7 @@ def torre_facetada(m, x, y, z0, z1, r0, r1, n, pisos, zona="clara", lejos=False,
         for i in range(n):
             j = (i + 1) % n
             sube = (i if k % 2 == 0 else j)
-            # triangulo con la base abajo y triangulo con la base arriba
+            # triangle with the base down and triangle with the base up
             T1 = [A[i], A[j], B[sube]]
             T2 = [A[j], B[(sube + 1) % n], B[sube]]
             for T, vent in ((T1, True), (T2, False)):
@@ -356,14 +356,14 @@ def torre_facetada(m, x, y, z0, z1, r0, r1, n, pisos, zona="clara", lejos=False,
                 elif vent and lejos and k > 0:
                     c = tuple(sum(p[q] for p in T) / 3 for q in range(3)); nn = normal(T)
                     m.cara([suma(suma(c, resta(p, c), 0.56), nn, 0.15) for p in T], cristal(.55))
-    if not lejos:                                    # cornisas
+    if not lejos:                                    # cornices
         for k in range(2, pisos, 3):
             z, r, f = niveles[k]
             torno(m, x, y, [(z - 0.5, r*0.96), (z - 0.2, r*1.05), (z + 0.3, r*1.05), (z + 0.7, r*0.94)], n, zona, fase=f, tapa=False)
     return niveles[-1]
 
 def cruz_jesus(m, z, alto, lejos=False):
-    """Cruz de cuatro brazos: 17 m de alto y 13,5 de ancho en la real."""
+    """Four-armed cross: 17 m high and 13.5 m wide in the real one."""
     w = 1.55
     torno(m, 0, 0, [(z - 2.2, 3.3), (z - 1.4, 3.6), (z, 2.0)], 12 if not lejos else 8, "clara", tapa=False)
     k = 8 if not lejos else 6
@@ -372,14 +372,14 @@ def cruz_jesus(m, z, alto, lejos=False):
     for d in ((1,0,0), (-1,0,0), (0,1,0), (0,-1,0)):
         viga(m, (0, 0, zc), (d[0]*5.6, d[1]*5.6, zc), w*0.85, w*0.95, "blanco", k)
         viga(m, (d[0]*5.6, d[1]*5.6, zc), (d[0]*6.75, d[1]*6.75, zc), w*0.95, w*1.35, "blanco", k)
-        # tapa del brazo
+        # end cap of the arm
         a = math.atan2(d[1], d[0]); M = Marco((d[0]*6.75, d[1]*6.75, zc), a)
         r = w*1.35
         poli(m, M, [(r*math.cos(2*Z*i/k), r*math.sin(2*Z*i/k)) for i in range(k)], 0.0, "blanco")
         poli(m, M, [(r*.55*math.cos(2*Z*i/k), r*.55*math.sin(2*Z*i/k)) for i in range(k)], 0.06, "luz" if LUCES else "vidrio")
 
 def estrella(m, x, y, z, r, lejos=False):
-    """Estrella de la torre de la Virgen: 12 puntas."""
+    """Star of the tower of the Virgin: 12 points."""
     dirs = []
     g = (1 + 5 ** 0.5) / 2
     for a in (-1, 1):
@@ -394,7 +394,7 @@ def evangelista(m, x, y, alto, lejos=False):
     torno(m, x, y, [(29, 6.0), (42, 5.8), (44.2, 5.8)], 8, "clara", tapa=False)
     z, r, f = torre_facetada(m, x, y, 44, alto - 17, 5.6, 2.1, 8, 20, "clara", lejos)
     torno(m, x, y, [(z, r*1.2), (z + 1.0, r*1.3), (z + 2.0, r*0.8), (z + 6.5, r*0.6), (z + 7.5, r*1.0)], 8, "clara")
-    # tetramorfo: cuerpo blanco con dos alas levantadas
+    # tetramorph: white body with two raised wings
     bola(m, x, y, z + 11.0, r*0.72, 4.0, "blanco", 8, 5)
     bola(m, x, y, z + 14.4, r*0.36, 1.4, "blanco", 6, 4)
     a = math.atan2(y - 15, x)
@@ -407,7 +407,7 @@ def evangelista(m, x, y, alto, lejos=False):
 
 # ------------------------------------------------------------------ naves
 def hastial(m, M, x, ancho, z, h, zona, i, lejos, fondo=1.0):
-    """Fronton triangular con ventana y remate de frutas."""
+    """Triangular gable with a window and a fruit finial."""
     a = ancho / 2
     extruido(m, M, [(x-a, z), (x+a, z), (x, z+h)], -fondo, 0.25, zona)
     m.cara([M(x, z+h, -fondo), M(x+a, z, -fondo), M(x-a, z, -fondo)], zona)
@@ -420,7 +420,7 @@ def hastial(m, M, x, ancho, z, h, zona, i, lejos, fondo=1.0):
     fruta(m, p[0], p[1], p[2], 1.0, i, lejos)
 
 def pano(m, M, x, ancho, z0, z1, zona, lejos, bajo=True):
-    """Tramo de muro con ventanal y roseton."""
+    """Stretch of wall with a large window and a rose window."""
     a = ancho / 2; h = z1 - z0
     k = max(1, math.ceil(h / 5)); q = 2
     for r in range(k):
@@ -453,7 +453,7 @@ def contrafuerte(m, M, x, z0, z1, zona, lejos, w=0.75, f=1.9):
     pinaculo(m, p[0], p[1], p[2] - 0.2, 0.75, 7.0, zona, "blanco", 4 if lejos else 6)
 
 def agua(m, A, B, C, D, zona, k=4):
-    """Faldon de cubierta partido en trozos: A-B alero, D-C cumbrera."""
+    """Roof slope split into pieces: A-B eaves, D-C ridge."""
     L = math.sqrt(punto(resta(B, A), resta(B, A)))
     n = max(1, round(L / 4.0)); q = max(1, math.ceil(math.sqrt(punto(resta(D, A), resta(D, A))) / k))
     P = lambda s, t: tuple((A[i]*(1-s)+B[i]*s)*(1-t) + (D[i]*(1-s)+C[i]*s)*t for i in range(3))
@@ -462,8 +462,8 @@ def agua(m, A, B, C, D, zona, k=4):
             m.cara([P(i/n, j/q), P((i+1)/n, j/q), P((i+1)/n, (j+1)/q), P(i/n, (j+1)/q)], zona)
 
 def brazo(m, tramos, lado, largo, centro, eje, medio_bajo, medio_alto, zona, lejos, z_bajo=30.0, z_alto=48.0):
-    """Nave: dos muros bajos con hastiales, cubierta de las laterales, claristorio y cubierta alta con linternas.
-    eje 'y': la nave corre en Y; eje 'x': corre en X. lado: inicio del brazo; centro: eje de la nave."""
+    """Nave: two low walls with gables, roof of the aisles, clerestory and high roof with lanterns.
+    eje 'y': the nave runs along Y; eje 'x': along X. lado: start of the arm; centro: axis of the nave."""
     paso = largo / tramos
     for s in (1, -1):
         ang = (0 if s > 0 else Z) if eje == "y" else (Z/2 if s > 0 else -Z/2)
@@ -484,14 +484,14 @@ def brazo(m, tramos, lado, largo, centro, eje, medio_bajo, medio_alto, zona, lej
         ini, fin = (a, b) if orden else (b, a)
         agua(m, W(s*medio_bajo, ini, z_bajo), W(s*medio_bajo, fin, z_bajo), W(s*medio_alto, fin, z_bajo + 5.5), W(s*medio_alto, ini, z_bajo + 5.5), "tejado")
         agua(m, W(s*medio_alto, ini, z_alto), W(s*medio_alto, fin, z_alto), W(0, fin, z_alto + 6.5), W(0, ini, z_alto + 6.5), "tejado")
-    for t in range(tramos):                                          # linternas piramidales de la cumbrera
+    for t in range(tramos):                                          # pyramid lanterns of the ridge
         c = lado + paso*(t + .5)
         x, y = (centro, c) if eje == "y" else (c, centro)
         torno(m, x, y, [(z_alto + 4, 2.6), (z_alto + 7.5, 2.3), (z_alto + 8.0, 2.7), (z_alto + 15, 0.35)], 6 if lejos else 8, "clara")
         bola(m, x, y, z_alto + 15.4, 0.55, 0.75, "dorado", 5, 3)
 
 def testero(m, M, bajo, alto, z_bajo, z_alto, zona, lejos):
-    """Cierra el extremo de una nave por encima de la fachada."""
+    """Closes the end of a nave above the facade."""
     for x0, x1, za, zb, zc, zd in ((-bajo, -alto, z_bajo - 8, z_bajo - 8, z_bajo + 5.5, z_bajo), (alto, bajo, z_bajo - 8, z_bajo - 8, z_bajo, z_bajo + 5.5)):
         poli(m, M, [(x0, za), (x1, zb), (x1, zc), (x0, zd)], 0.0, zona)
     k = 5
@@ -505,7 +505,7 @@ def testero(m, M, bajo, alto, z_bajo, z_alto, zona, lejos):
         roseton(m, M, 0, z_alto - 5.0, 2.6, zona, 0.5, 12)
 
 def abside(m, cx, cy, zona, lejos):
-    """Siete capillas en semicirculo y girola alta."""
+    """Seven chapels in a semicircle and high ambulatory."""
     n = 7
     for r, z0, z1, h in ((19.0, 1.6, 27.0, 8.0), (11.5, 27.0, 50.0, 7.0)):
         lado = 2 * r * math.tan(Z / n / 2)
@@ -525,7 +525,7 @@ def abside(m, cx, cy, zona, lejos):
         m.cara([P(q1, a, 50), P(q1, b, 50), (cx, cy, 60)], "tejado")
 
 def agujas_abside(m, cx, cy, lejos):
-    """Haz de agujas finas que rodea la cabecera, al pie de la torre de la Virgen."""
+    """Cluster of thin spires around the apse, at the foot of the tower of the Virgin."""
     for i in range(8):
         for r, z0, z1, g, d in ((19.6, 27.0, 45.0 + 3*(i % 2), 1.05, 0.0), (14.6, 32.0, 60.0 + 4*(i % 2), 1.35, .5)):
             a = Z*(i + d)/7
@@ -534,9 +534,9 @@ def agujas_abside(m, cx, cy, lejos):
             torno(m, x, y, [(z0, g), (z0 + h*.35, g*.92), (z0 + h*.37, g*1.3), (z0 + h*.42, g*.95), (z0 + h*.93, g*.2)], 5 if lejos else 8, "clara", tapa=False)
             bola(m, x, y, z0 + h*.95, .42, .7, "blanco", 5, 3)
 
-# ------------------------------------------------------------------ fachadas
+# ------------------------------------------------------------------ facades
 def portal(m, M, x, ancho, alto, fondo, zona, lejos, z=1.6):
-    """Arquivoltas concentricas que se hunden hacia la puerta."""
+    """Concentric archivolts that sink towards the door."""
     k = 2 if lejos else 5
     n = 6 if lejos else 10
     for q in range(k):
@@ -561,12 +561,12 @@ def fachada_nacimiento(m, lejos):
     zona = "vieja"
     xf = 27.0; cy = 15.0
     M = Marco((xf, cy, 0), 0.0)
-    # cuerpo macizo entre campanarios
+    # solid body between bell towers
     cuerpo(m, M, 18.5, 31.0, zona)
     for y, an, al in ((0, 9.0, 21), (-10.5, 7.0, 15.5), (10.5, 7.0, 15.5)):
         portal(m, M, y, an, al, 3.0 if y == 0 else 2.6, zona, lejos)
         gablete(m, M, y, an*1.25, 1.6, al*1.02, 46.0 if y == 0 else 28.5, 3.0 if y == 0 else 2.6, zona, lejos)
-    # arbol de la vida: cipres verde con palomas
+    # tree of life: green cypress with doves
     p = M(0, 45, 1.5)
     torno(m, p[0], p[1], [(p[2] - 4, 0.8), (p[2], 1.0)], 6, zona)
     torno(m, p[0], p[1], [(p[2], 1.0), (p[2] + 2.5, 2.0), (p[2] + 9, 1.5), (p[2] + 18, 0.15)], 6 if lejos else 9, "verde", tapa=False)
@@ -577,11 +577,11 @@ def fachada_nacimiento(m, lejos):
         relieve(m, M, -17, 17, 4, 40, 2.9, zona, 900)
         for x in (-14.7, -6.2, 6.2, 14.7):
             ventana(m, M, x, 21.5, 1.7, 7.0, zona, 0.6, 8)
-    for x, h in ((-17.6, 9), (-14.4, 12), (-7.6, 11), (-5.2, 15), (5.2, 15), (7.6, 11), (14.4, 12), (17.6, 9)):    # agujas del coronamiento
+    for x, h in ((-17.6, 9), (-14.4, 12), (-7.6, 11), (-5.2, 15), (5.2, 15), (7.6, 11), (14.4, 12), (17.6, 9)):    # spires of the crowning
         q = M(x, 29.5, -0.6); pinaculo(m, q[0], q[1], q[2], 1.05, h, zona, "dorado", 4 if lejos else 6)
-    for x in (-18.2, -5.6, 5.6, 18.2):                   # pilares redondeados entre portales
+    for x in (-18.2, -5.6, 5.6, 18.2):                   # rounded pillars between portals
         q = M(x, 0, .6); torno(m, q[0], q[1], [(1.6, 1.7), (12, 1.35), (22, 1.2), (26, 1.5), (30, .25)], 5 if lejos else 8, zona, tapa=False)
-    bloque(m, M, [(-5, 62), (5, 62), (5, 63.8), (-5, 63.8)], -6.2, -3.2, zona)      # puente entre torres
+    bloque(m, M, [(-5, 62), (5, 62), (5, 63.8), (-5, 63.8)], -6.2, -3.2, zona)      # bridge between towers
     cruz_t(m, M, 0, 62.4, 1.5, "rojo")
 
 def cruz_t(m, M, x, z, f, zona):
@@ -589,7 +589,7 @@ def cruz_t(m, M, x, z, f, zona):
     extruido(m, M, [(x-1.4, z+3.2), (x+1.4, z+3.2), (x+1.4, z+3.8), (x-1.4, z+3.8)], f-.3, f+.3, zona)
 
 def cuerpo(m, M, a, z1, zona, f=0.0):
-    """Muro frontal en cuadros de 5 m, con cantos y tapa."""
+    """Front wall in 5 m squares, with edges and top."""
     k, q = math.ceil(z1/5), math.ceil(2*a/5)
     for r in range(k):
         for c in range(q):
@@ -603,11 +603,11 @@ def cuerpo(m, M, a, z1, zona, f=0.0):
         m.cara([M(xa, z1, f), M(xb, z1, f), M(xb, z1, f-6), M(xa, z1, f-6)], zona)
 
 def gablete(m, M, x, ancho, z0, zi, zt, f, zona, lejos):
-    """Aguja triangular calada sobre cada portal; deja libre el hueco del portal."""
+    """Openwork triangular spire over each portal; leaves the portal's opening clear."""
     a = ancho/2; n = 6 if lejos else 10
     hueco = [(x + px, z0 + pz) for px, pz in arco(ancho/1.25, zi/1.02, 1.9, n)]
     izq = [(x-a, z0), hueco[0]]; fuera = [(x+a, z0), (x+a, z0 + zi*0.55), (x, zt), (x-a, z0 + zi*0.55), (x-a, z0)]
-    # contorno exterior repartido en los mismos puntos que el hueco
+    # outer outline divided at the same points as the opening
     der = hueco[1:]
     L = len(der)
     def ext(t):
@@ -622,8 +622,8 @@ def gablete(m, M, x, ancho, z0, zi, zt, f, zona, lejos):
         m.cara([M(*der[i], f), M(*E[i], f), M(*E[i+1], f), M(*der[i+1], f)], zona)
         m.cara([M(*E[i], f), M(*E[i], 0), M(*E[i+1], 0), M(*E[i+1], f)], zona)
     zc = max(z0 + zi*.55, 30.0); w = a*(zt - zc)/(zt - z0 - zi*.55)
-    m.cara([M(x + w, zc, 0), M(x - w, zc, 0), M(x, zt, 0)], zona)       # espalda de lo que sobresale del muro
-    if not lejos:                                    # crestas de follaje por los bordes del gablete
+    m.cara([M(x + w, zc, 0), M(x - w, zc, 0), M(x, zt, 0)], zona)       # back of whatever sticks out of the wall
+    if not lejos:                                    # leafy crests along the edges of the gable
         for s in (-1, 1):
             for q in range(1, 12):
                 t = q/12; b = M(x + s*(a*(1 - t) + .1), z0 + zi*.55 + (zt - z0 - zi*.55)*t, f - .5)
@@ -631,7 +631,7 @@ def gablete(m, M, x, ancho, z0, zi, zt, f, zona, lejos):
         p = M(x, zt - 0.5, f*0.5); pinaculo(m, p[0], p[1], p[2], 0.8, 6, zona, "dorado")
 
 def relieve(m, M, x0, x1, z0, z1, f, zona, n):
-    """Bultos de piedra que sugieren las esculturas del Nacimiento."""
+    """Lumps of stone that suggest the sculptures of the Nativity."""
     for i in range(n):
         x = random.uniform(x0, x1); z = random.uniform(z0, z1)
         dentro = any(abs(x - c) < a*0.5 and z < h for c, a, h in ((0, 9.4, 22), (-10.5, 7.4, 16.5), (10.5, 7.4, 16.5)))
@@ -643,7 +643,7 @@ def relieve(m, M, x0, x1, z0, z1, f, zona, n):
         bola(m, p[0], p[1], p[2], r, r*random.uniform(1.2, 2.6), zona, 5, 4)
 
 def bloque(m, M, pts, f0, f1, zona):
-    """Como extruido, pero cerrado tambien por detras."""
+    """Like the extruded one, but closed at the back too."""
     extruido(m, M, pts, f0, f1, zona)
     m.cara([M(x, z, f0) for x, z in reversed(pts)], zona)
 
@@ -654,34 +654,34 @@ def fachada_pasion(m, lejos):
     for y, an, al in ((0, 7.5, 15), (-9.5, 5.5, 11), (9.5, 5.5, 11)):
         portal(m, M, y, an, al, 1.6, zona, lejos)
     W = 19.5
-    bajo = lambda x: 29.0 - 10.0*abs(x)/W           # intrados de la visera
-    alto = lambda x: 42.5 - 13.5*abs(x)/W           # intrados del fronton
-    # seis columnas inclinadas, como huesos, abiertas hacia los lados
+    bajo = lambda x: 29.0 - 10.0*abs(x)/W           # soffit of the canopy
+    alto = lambda x: 42.5 - 13.5*abs(x)/W           # soffit of the pediment
+    # six slanted columns, like bones, spreading to the sides
     for y in (-16.6, -10.2, -3.6, 3.6, 10.2, 16.6):
         a = M(y*1.10, 1.6, 6.6); t = y*0.80; b = M(t, bajo(t) + 0.8, 4.4)
         c = tuple((a[i] + b[i])/2 for i in range(3)); g = 5 if lejos else 8
         viga(m, a, c, 1.25, 0.8, zona, g); viga(m, c, b, 0.8, 1.15, zona, g)
         torno(m, a[0], a[1], [(a[2]-1.4, 1.7), (a[2], 1.7), (a[2] + 1.2, 1.2)], 8, zona, tapa=False)
-    for s in (-1, 1):                                # visera y fronton, dos aguas cada uno
+    for s in (-1, 1):                                # canopy and pediment, two slopes each
         for f, g0, g1, hondo in ((bajo, 1.7, 2.1, 7.0), (alto, 1.6, 2.2, 4.6)):
             P = [(0, f(0)), (s*W, f(W)), (s*W, f(W) + g0), (0, f(0) + g1)]
             bloque(m, M, P if s > 0 else P[::-1], 0.0, hondo, zona)
-        k = 6 if lejos else 11                       # cresta escalonada
+        k = 6 if lejos else 11                       # stepped crest
         for i in range(k):
             xa = W*(i + .12)/k; xb = W*(i + .80)/k; zc = alto(xa) + 1.4
             P = [(s*xa, zc - 1.2), (s*xb, zc - 1.2), (s*xb, zc + 1.9), (s*xa, zc + 1.9)]
             bloque(m, M, P if s > 0 else P[::-1], 0.5, 4.2, zona)
-    k = 10 if lejos else 18                          # galeria de dieciocho columnillas
+    k = 10 if lejos else 18                          # gallery of eighteen small columns
     for i in range(k):
         x = -17.8 + 35.6*i/(k-1)
         viga(m, M(x, bajo(x) + 1.6, 4.6), M(x*0.95, alto(x*0.95) + 0.5, 3.4), 0.62, 0.48, zona, 4 if lejos else 6)
     bloque(m, M, [(-.5, 45.5), (.5, 45.5), (.5, 55), (-.5, 55)], 1.4, 2.4, "dorado")
     bloque(m, M, [(-2.6, 51), (2.6, 51), (2.6, 52), (-2.6, 52)], 1.35, 2.45, "dorado")
-    # puente entre las torres centrales (la Ascension)
+    # bridge between the central towers (the Ascension)
     bloque(m, M, [(-5, 62), (5, 62), (5, 63.8), (-5, 63.8)], -6.2, -3.2, zona)
 
 def gota(m, x, y, z0, z1, r, zona, lejos, d=0.0):
-    """Linterna de la Gloria: bulbo abajo que se afila en una aguja, con rombos calados."""
+    """Lantern of the Glory: a bulb at the bottom that tapers into a spire, with openwork diamonds."""
     H = z1 - z0
     perfil = [(0, 0), (.025, .48), (.065, .80), (.12, .98), (.18, 1.0), (.26, .90), (.36, .70), (.48, .53), (.62, .43), (.78, .37), (.79, .46), (1, 0)]
     if lejos: perfil = [(0, 0), (.06, .80), (.16, 1.0), (.36, .70), (.60, .44), (.79, .42), (1, 0)]
@@ -703,7 +703,7 @@ def fachada_gloria(m, lejos):
     cuerpo(m, M, 22.7, 34.0, zona)
     for x, an, al in ((0, 9, 20), (-10.5, 6, 14.5), (10.5, 6, 14.5), (-18, 4.2, 11), (18, 4.2, 11)):
         portal(m, M, x, an, al, 1.8, zona, lejos)
-    # nubes: dos filas de linternas en forma de gota, colgadas sobre columnas finas
+    # clouds: two rows of drop-shaped lanterns, hung on thin columns
     filas = [(0, 7.6, 27, 86, 3.7)]
     for s in (-1, 1):
         filas += [(s*7.9, 7.6, 25.0, 57, 3.35), (s*15.2, 7.3, 24.0, 52, 3.1), (s*21.8, 6.6, 23.0, 47, 2.8),
@@ -714,16 +714,16 @@ def fachada_gloria(m, lejos):
     for x, f, z in cols:
         p = M(x, 0, f); h = z - 1.6
         torno(m, p[0], p[1], [(1.6, 1.25), (2.6, 1.2), (3.0, 0.8), (1.6 + h*.80, 0.62), (1.6 + h*.84, 1.15), (1.6 + h*.90, 1.25), (1.6 + h*.94, 0.75), (z + 1.0, 1.3)], 6 if lejos else 8, zona, tapa=False)
-    # porche que ata las columnas al muro, escondido entre las gotas
+    # porch that ties the columns to the wall, hidden among the drops
     extruido(m, M, [(-22.7, 26), (22.7, 26), (22.7, 34), (-22.7, 34)], 0, 3.0, zona)
     m.cara([M(-22.7, 26, 0), M(22.7, 26, 0), M(22.7, 26, 3.0), M(-22.7, 26, 3.0)][::-1], zona)
     if not lejos:
         roseton(m, M, 0, 24.0, 1.7, zona, 0.6, 12)
 
-# ------------------------------------------------------------------ claustro, sacristias y capillas
+# ------------------------------------------------------------------ cloister, sacristies and chapels
 def claustro(m, p, q, lejos, tapas="if", fondo=4.5, z1=12.5):
-    """Tramo recto de p a q (el exterior queda a la derecha del avance).
-    tapas: 'i' cierra el inicio y 'f' el final; en las esquinas no hace falta."""
+    """Straight stretch from p to q (the outside is on the right of the direction of travel).
+    tapas: 'i' closes the start and 'f' the end; not needed at the corners."""
     zona = "clara"
     L = math.dist(p, q); n = max(1, round(L / 4.6)); paso = L / n
     d = ((q[0]-p[0])/L, (q[1]-p[1])/L); ang = math.atan2(-d[0], d[1])
@@ -757,7 +757,7 @@ def claustro(m, p, q, lejos, tapas="if", fondo=4.5, z1=12.5):
         m.cara(c[::-1] if s > 0 else c, zona)
 
 def sacristia(m, x, y, lejos):
-    """Cupula apuntada de las esquinas del abside, sobre cuerpo octogonal con hastiales."""
+    """Pointed dome of the corners of the apse, on an octagonal body with gables."""
     n, r = 8, 6.0
     lado = 2*r*math.tan(Z/n)
     for i in range(n):
@@ -774,7 +774,7 @@ def sacristia(m, x, y, lejos):
     torno(m, x, y, [(z, q*1.1), (z + .8, q*1.35), (z + 1.6, q*.8), (z + 5.0, q*.45), (z + 5.6, q*.8), (z + 6.6, .1)], 6 if lejos else 8, "clara", tapa=False)
 
 def capilla(m, x, y, lejos, z0=12.0, alto=47.0, r=3.8):
-    """Aguja con cruz de las capillas que flanquean la Gloria."""
+    """Spire with a cross of the chapels on both sides of the Glory."""
     torno(m, x, y, [(z0, r*1.05), (z0 + 4, r*1.05), (z0 + 4.6, r)], 8, "clara", tapa=False)
     for i in range(8):
         a = 2*Z*(i + .5)/8; M = Marco((x + r*math.cos(a), y + r*math.sin(a), 0), a)
@@ -785,9 +785,9 @@ def capilla(m, x, y, lejos, z0=12.0, alto=47.0, r=3.8):
         caja(m, x - w, x + w, y - g, y + g, z + h0, z + h1, "dorado", sin="B")
 
 def escalinata(m, lejos):
-    """Terraza de la Gloria con dos tramos de escalera entre baluartes redondos."""
+    """Terrace of the Glory with two flights of stairs between round bastions."""
     pasos = 4 if lejos else 8
-    for i in range(pasos):                          # y de -54 a -65,3; el rellano queda entre tramos
+    for i in range(pasos):                          # y from -54 to -65.3; the landing is between flights
         z1 = 1.6 - 1.4*(i + 1)/(pasos + 1); z0 = .2
         ancho = 14.5 + (0 if i < pasos/2 else 2.5)
         y1 = -54 - 9.0*i/pasos - (0 if i < pasos/2 else 2.0)
@@ -822,14 +822,14 @@ def base(m, lejos):
             f = lambda s: (a[0]+(b[0]-a[0])*s, a[1]+(b[1]-a[1])*s)
             u, v = f(t/q), f((t+1)/q)
             m.cara([(*u,-0.9),(*v,-0.9),(*v,.2),(*u,.2)], "piedra")
-    # plataforma del templo con escalones
+    # platform of the temple with steps
     for e in range(1 if lejos else 4):
         z0 = 0.2 + 0.35*e if not lejos else 0.2; z1 = z0 + 0.35 if not lejos else 1.6
         g = 0.0 if lejos else 0.4*(3 - e)
         losa(m, contorno(g), z0, z1, "suelo", None if e == 3 or lejos else contorno(g - 0.4))
     escalinata(m, lejos)
     for s in (-1, 1) if PLAZAS else (): plaza_lateral(m, s, lejos)
-    for s in (-1, 1):                                                # setos a lo largo del claustro
+    for s in (-1, 1):                                                # hedges along the cloister
         for y0, y1 in ((-44, -8), (37.5, 51)):
             a, b = sorted((s*33.0, s*35.2))
             q = max(2, round((y1-y0)/4))
@@ -838,9 +838,9 @@ def base(m, lejos):
                 caja(m, a+.3, b-.3, y0+.3+(y1-y0-.6)*t/q, y0+.3+(y1-y0-.6)*(t+1)/q, 0.6, 1.4, "verde")
 
 def plaza_lateral(m, s, lejos):
-    """Plaza ante el Nacimiento (s=1) o la Pasion (s=-1): pasarela central y dos alas escalonadas."""
+    """Plaza in front of the Nativity (s=1) or the Passion (s=-1): central walkway and two stepped wings."""
     def P(t, f, z): return (s*(35.3 + f), 15 + t, z)
-    def losa_z(q, z0, z1, zona, canto="piedra"):       # poligono (t, f) con sus cantos
+    def losa_z(q, z0, z1, zona, canto="piedra"):       # polygon (t, f) with its edges
         q = [P(t, f, 0) for t, f in q]
         if sum(a[0]*b[1] - b[0]*a[1] for a, b in zip(q, q[1:] + q[:1])) < 0: q = q[::-1]
         m.cara([(x, y, z1) for x, y, _ in q], zona)
@@ -850,22 +850,22 @@ def plaza_lateral(m, s, lejos):
     losa_z([(-4.2, 3.0), (4.2, 3.0), (5.6, 6.5), (3.4, 11.6), (-3.4, 11.6), (-5.6, 6.5)], .2, 1.35, "suelo")
     n = 6 if lejos else 15
     for g in (-1, 1):
-        A = lambda q: (g*(7.6 + 15.5*q), .6 + 1.2*q)       # borde junto a la fachada
-        B = lambda q: (g*(8.6 + 19.5*q), 11.9 - 2.4*q)     # borde de la calle
+        A = lambda q: (g*(7.6 + 15.5*q), .6 + 1.2*q)       # edge next to the facade
+        B = lambda q: (g*(8.6 + 19.5*q), 11.9 - 2.4*q)     # edge on the street
         for i in range(n):
             q0, q1 = i/n, (i + 1)/n; z = 1.55 - 1.15*i/n
             losa_z([A(q0), B(q0), B(q1), A(q1)], .2, z, "suelo")
             if not lejos:
                 qm = q1 - .018
                 losa_z([A(qm), B(qm), B(q1), A(q1)], z, z + .05, "canto", "canto")
-    for y in (-42, -34, -26, -18, 47):                       # arboles
+    for y in (-42, -34, -26, -18, 47):                       # trees
         x = s*42.5; k = 5 if lejos else 7
         torno(m, x, y, [(.2, .28), (3.2, .2)], 5, "bronce", tapa=False)
         torno(m, x, y, [(2.6, .3), (3.4, 1.9), (5.2, 2.3), (6.9, 1.6), (7.9, .0)], k, "verde", fase=y, tapa=False)
         caja(m, x - 1.1, x + 1.1, y - 1.1, y + 1.1, .2, .5, "piedra")
 
 def contorno(g):
-    """Planta de la plataforma, agrandada g metros (poligono de angulos rectos)."""
+    """Plan of the platform, enlarged by g meters (right-angled polygon)."""
     h = [(24.6,-54.0),(24.6,-46.0),(31.2,-46.0),(31.2,-5.0),(34.0,-5.0),(34.0,35.0),(31.2,35.0),(31.2,52.6)]
     P = h + [(-x, y) for x, y in reversed(h)]
     r = []
@@ -876,7 +876,7 @@ def contorno(g):
     return r
 
 def losa(m, P, z0, z1, zona, dentro):
-    """dentro: contorno del escalon siguiente; None = es el piso de arriba."""
+    """dentro: outline of the next step; None = it is the top floor."""
     n = len(P)
     for i in range(n):
         a, b = P[i], P[(i+1) % n]
@@ -885,7 +885,7 @@ def losa(m, P, z0, z1, zona, dentro):
             f = lambda s: (a[0]+(b[0]-a[0])*s, a[1]+(b[1]-a[1])*s)
             u, v = f(t/q), f((t+1)/q)
             m.cara([(*u,z0),(*v,z0),(*v,z1),(*u,z1)], zona)
-            if dentro:                                               # huella del escalon
+            if dentro:                                               # tread of the step
                 a2, b2 = dentro[i], dentro[(i+1) % n]
                 h = lambda s: (a2[0]+(b2[0]-a2[0])*s, a2[1]+(b2[1]-a2[1])*s)
                 m.cara([(*u,z1),(*v,z1),(*h((t+1)/q),z1),(*h(t/q),z1)], zona)
@@ -895,38 +895,38 @@ def losa(m, P, z0, z1, zona, dentro):
             for i in range(nx):
                 for j in range(ny):
                     a, b, c, d = x0+(x1-x0)*i/nx, x0+(x1-x0)*(i+1)/nx, y0+(y1-y0)*j/ny, y0+(y1-y0)*(j+1)/ny
-                    if max(abs(a), abs(b)) < 21 and c > -37 and d < 40: continue      # bajo el templo, no se ve
+                    if max(abs(a), abs(b)) < 21 and c > -37 and d < 40: continue      # under the temple, not visible
                     m.cara([(a,c,z1),(b,c,z1),(b,d,z1),(a,d,z1)], zona)
 
-# ------------------------------------------------------------------ montaje
+# ------------------------------------------------------------------ assembly
 def templo(lejos):
     random.seed(1882)
     m = Malla()
     base(m, lejos)
     brazo(m, 5, -38.0, 38.0, 0.0, "y", 22.0, 8.0, "clara", lejos)          # naves
-    brazo(m, 2, 8.0, 17.0, 15.0, "x", 14.5, 7.5, "clara", lejos)           # crucero, lado Nacimiento
-    brazo(m, 2, -25.0, 17.0, 15.0, "x", 14.5, 7.5, "clara", lejos)         # crucero, lado Pasion
+    brazo(m, 2, 8.0, 17.0, 15.0, "x", 14.5, 7.5, "clara", lejos)           # transept, Nativity side
+    brazo(m, 2, -25.0, 17.0, 15.0, "x", 14.5, 7.5, "clara", lejos)         # transept, Passion side
     testero(m, Marco((0, -37.4, 0), -Z/2), 22.0, 8.0, 30, 48, "clara", lejos)
     testero(m, Marco((25.0, 15, 0), 0.0), 14.5, 7.5, 30, 48, "clara", lejos)
     testero(m, Marco((-25.0, 15, 0), Z), 14.5, 7.5, 30, 48, "clara", lejos)
     abside(m, 0, 26.0, "clara", lejos); agujas_abside(m, 0, 26.0, lejos)
-    # tambor del cimborrio, bajo las torres centrales
+    # drum of the crossing tower, under the central towers
     torno(m, 0, 15, [(28, 17), (44, 16.5), (50, 14.5), (56, 11)], 12 if lejos else 16, "clara", tapa=False)
     fachada_nacimiento(m, lejos); fachada_pasion(m, lejos); fachada_gloria(m, lejos)
-    # claustro perimetral, sacristias del abside y capillas de la Gloria
+    # perimeter cloister, sacristies of the apse and chapels of the Glory
     for p, q, tapas in (((30, -44), (30, -4), "f"), ((30, 34), (30, 51.5), "i"), ((30, 51.5), (-30, 51.5), ""), ((-30, 51.5), (-30, 34), "f"),
                         ((-30, -4), (-30, -44), "i"), ((23.2, -44), (30, -44), "i"), ((-30, -44), (-23.2, -44), "f")):
         claustro(m, p, q, lejos, tapas)
     for s in (-1, 1):
         sacristia(m, s*21.2, 43.2, lejos); capilla(m, s*26.0, -34.5, lejos)
-    # campanarios de los doce apostoles (98,5 a 120 m)
+    # bell towers of the twelve apostles (98.5 to 120 m)
     for d, h in ((-14.3, 98.5), (-4.9, 107), (4.9, 107), (14.3, 98.5)):
         campanario(m, 22.3, 15 + d, h, 4.65, "vieja", lejos, "rojo")
     for d, h in ((-14.3, 102), (-4.9, 112), (4.9, 112), (14.3, 102)):
         campanario(m, -22.3, 15 + d, h, 4.65, "clara", lejos, "dorado")
     for d, h in ((-15.6, 112), (-5.3, 120), (5.3, 120), (15.6, 112)):
         campanario(m, d, -32.8, h, 4.9, "clara", lejos, "rojo")
-    # evangelistas (135), Virgen Maria (138) y Jesucristo (172,5)
+    # evangelists (135), Virgin Mary (138) and Jesus Christ (172.5)
     for sx in (-1, 1):
         for sy in (-1, 1):
             evangelista(m, sx*12.4, 15 + sy*12.0, 135.0, lejos)
@@ -938,7 +938,7 @@ def templo(lejos):
     torre_facetada(j, 0, 0, 48, 152.5, 11.6, 3.0, 14, 26, "clara", lejos, 1.35)
     cruz_jesus(j, 155.0, 17.5, lejos)
     m += j.movida(0, 15.0, 0)
-    return m.movida(0, 6.0, 0)                       # centra la base: 96 x 120 m
+    return m.movida(0, 6.0, 0)                       # centers the base: 96 x 120 m
 
 def crear(nombre, m, material):
     k = ESCALA

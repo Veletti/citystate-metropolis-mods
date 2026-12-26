@@ -9,49 +9,49 @@ using UnityEngine;
 
 namespace CityMonuments
 {
-    // Qué objetos son monumentos. El kit no deja a un mod decir que lo suyo es un monumento, así que se mira, por este orden:
-    // lo que haya elegido el jugador, lo que diga el autor en su propio monuments.txt, la lista de este mod, lo que el juego
-    // clasifica como monumento o fuente, el nombre (Statue, Fountain...) y, si la opción está puesta, los gigantes.
+    // Which objects are monuments. The kit has no way for a mod to say that its object is a monument, so these are checked in order:
+    // what the player has chosen, what the author says in their own monuments.txt, this mod's list, what the game
+    // classifies as a monument or fountain, the name (Statue, Fountain...) and, if the option is on, the giant ones.
     public static class Catalog
     {
         public class Entry
         {
-            public string mod;         // Solo para los objetos de este mod. null: de cualquiera
-            public string item;        // Principio del nombre del objeto en su mod: "TorreAgbar" vale para "TorreAgbar_8x8"
-            public string name;        // Cómo se enseña
-            public float inner = -1f;  // Metros hacia dentro del borde donde puede haber gente. Negativo: donde se llegue andando
+            public string mod;         // Only for the objects of this mod. null: from any
+            public string item;        // Start of the object's name in its mod: "TorreAgbar" also matches "TorreAgbar_8x8"
+            public string name;        // How it is shown
+            public float inner = -1f;  // Meters inside the edge where people may stand. Negative: anywhere they can walk to
         }
 
         public class Type
         {
             public Entry entry;
             public int propIndex;
-            public int order; // En la ventana: los de las listas, los de otros mods y los del juego
-            public string id; // El que se guarda en la ciudad: "id del mod/objeto"
-            public string source; // El mod del que viene. null: del juego
+            public int order; // In the window: the ones in the lists, the ones from other mods and the game's own
+            public string id; // The one saved in the city: "mod id/object"
+            public string source; // The mod it comes from. null: the game
         }
 
         private const string Vanilla = "sgiii:prop:";
-        private const int GiantClass = 6;      // "giant (over 10 m)" en el kit
-        private const float GiantHeight = 10f; // Y que sea alto de verdad: un estanque o una valla larga no lo son
+        private const int GiantClass = 6;      // "giant (over 10 m)" in the kit
+        private const float GiantHeight = 10f; // And it must be really tall: a pond or a long fence is not one
 
         private static readonly List<Entry> entries = new List<Entry>();
         private static readonly List<Entry> excluded = new List<Entry>();
         private static readonly HashSet<string> words = new HashSet<string>();
         private static readonly HashSet<string> otherWords = new HashSet<string>();
-        private static readonly Dictionary<string, bool> choices = new Dictionary<string, bool>(); // Lo que ha elegido el jugador
-        private static readonly Dictionary<int, ParkKind> kinds = new Dictionary<int, ParkKind>(); // Los que traían, por si se quitan
+        private static readonly Dictionary<string, bool> choices = new Dictionary<string, bool>(); // What the player has chosen
+        private static readonly Dictionary<int, ParkKind> kinds = new Dictionary<int, ParkKind>(); // The ones it came with, in case they are removed
         private static string choicesFile;
         private static readonly Dictionary<int, Entry> byProp = new Dictionary<int, Entry>();
 
         public static readonly List<Type> Installed = new List<Type>();
 
-        // Lo que no es monumento pero podría serlo si el jugador quiere: objetos de otros mods y los que él ha quitado.
+        // What is not a monument but could be if the player wants: objects from other mods and the ones the player removed.
         public static readonly List<Type> Others = new List<Type>();
 
         public static int Known => entries.Count;
 
-        // Texto y no JSON: el JsonUtility de Unity no lee listas de clases que vienen en la DLL de un mod.
+        // Text and not JSON: Unity's JsonUtility does not read lists of classes that come in a mod's DLL.
         public static void Load(string file, string playerFile)
         {
             entries.Clear();
@@ -73,7 +73,7 @@ namespace CityMonuments
             }
         }
 
-        // mod: de quién es la lista. null: la de este mod, que vale para todos.
+        // mod: whose list it is. null: this mod's, which applies to all.
         public static void Read(string[] lines, string mod)
         {
             foreach (string raw in lines)
@@ -108,7 +108,7 @@ namespace CityMonuments
             }
         }
 
-        // Las listas que traen los mods de otros autores.
+        // The lists that other authors' mods bring.
         private static void ReadMods()
         {
             entries.RemoveAll(entry => entry.mod != null);
@@ -130,7 +130,7 @@ namespace CityMonuments
             }
         }
 
-        // "StatueOfLiberty_3x3" -> statue, of, liberty, x. Sin acentos y sin la "s" del plural.
+        // "StatueOfLiberty_3x3" -> statue, of, liberty, x. Without accents and without the plural "s".
         public static List<string> Words(string item)
         {
             List<string> found = new List<string>();
@@ -175,7 +175,7 @@ namespace CityMonuments
             return item == start || item.StartsWith(start + "_", StringComparison.Ordinal);
         }
 
-        // null: no es un monumento. order: ver Type.
+        // null: not a monument. order: see Type.
         public static Entry Of(string contentID, ParkKind kind, int size, float height, bool giants, out int order)
         {
             order = 0;
@@ -228,7 +228,7 @@ namespace CityMonuments
             return byProp.TryGetValue(propIndex, out Entry entry) ? entry : null;
         }
 
-        // Para el registro.
+        // For the log.
         public static string ModItems()
         {
             List<string> items = new List<string>();
@@ -251,7 +251,7 @@ namespace CityMonuments
             Sort();
         }
 
-        // El jugador añade o quita un objeto, y se nota al momento en los que ya están puestos.
+        // The player adds or removes an object, and the ones already placed change at once.
         public static void Choose(string id, bool monument)
         {
             choices[id] = monument;
@@ -289,7 +289,7 @@ namespace CityMonuments
                 {
                     if (vanilla && !choices.ContainsKey(id))
                     {
-                        continue; // Los bancos y las plantas del juego
+                        continue; // The game's benches and plants
                     }
                     string item = id.Substring(vanilla ? Vanilla.Length : id.LastIndexOf('/') + 1);
                     entry = new Entry { item = item, name = Tidy(item) };
@@ -310,7 +310,7 @@ namespace CityMonuments
                 }
                 if (kind == ParkKind.None)
                 {
-                    prop.parkKind = ParkKind.Monument; // Para la variedad del parque en el que esté
+                    prop.parkKind = ParkKind.Monument; // For the variety of the park it is in
                 }
                 byProp[i] = entry;
                 Installed.Add(type);

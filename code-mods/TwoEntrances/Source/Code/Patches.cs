@@ -7,9 +7,9 @@ using UnityEngine;
 
 namespace TwoEntrances
 {
-    // El juego guarda en cada parcela un solo acceso a la calle, y lo usan coches y peatones. Mientras el juego calcula algo
-    // de un PEATÓN, aquí se le presta el acceso de su puerta; al terminar se devuelve el original, pase lo que pase.
-    // Los coches nunca ven el cambio.
+    // The game stores a single street access for each lot, used by both cars and pedestrians. While the game computes something
+    // for a PEDESTRIAN, it is lent the access of their door here; at the end the original is given back, whatever happens.
+    // Cars never see the change.
     internal static class OnFoot
     {
         private const byte Walker = 1;
@@ -45,12 +45,12 @@ namespace TwoEntrances
                 lent.Add(data);
             }
 
-            // Devuelve la cadena de préstamos, para deshacerlos todos de una vez.
+            // Returns the chain of loans, to undo them all at once.
             public static Loan Make(LotData data, Loan previous)
             {
                 if (data == null || lent.Contains(data))
                 {
-                    return previous; // Ya prestado por una llamada de fuera: lo devolverá ella.
+                    return previous; // Already lent by an outer call: that one will give it back.
                 }
                 Door door = Entrances.GetDoor(data);
                 return door == null ? previous : new Loan(data, door, previous);
@@ -87,7 +87,7 @@ namespace TwoEntrances
             return Lend(a != null ? a.data : null, b != null ? b.data : null);
         }
 
-        // Las dos puntas del viaje de un peatón.
+        // Both ends of a pedestrian's trip.
         public static Loan Lend(in TrafficAgent agent)
         {
             if (Entrances.Count == 0 || agent.commute != Walker || !LotManager._.TryGetAgentHousehold(agent, out LotHousehold household))
@@ -102,7 +102,7 @@ namespace TwoEntrances
             return path != null && path.Length > 0 && RoadManager.TrafficNode(path[0]).commute == Walker;
         }
 
-        // La calle por la que esta parcela recibe a quien va en "commute".
+        // The street by which this lot receives whoever travels by "commute".
         public static int AccessRoad(LotData data, byte commute)
         {
             if (commute == Walker && Entrances.Count > 0)
@@ -124,7 +124,7 @@ namespace TwoEntrances
         }
     }
 
-    // ---------- Rutas a pie ----------
+    // ---------- Walking routes ----------
 
     [HarmonyPatch(typeof(TrafficNetwork), nameof(TrafficNetwork.PathfindLots))]
     internal static class PathfindLotsPatch
@@ -154,7 +154,7 @@ namespace TwoEntrances
         }
     }
 
-    // Paseos: parques, perro, correr...
+    // Outings: parks, dog walking, running...
     [HarmonyPatch(typeof(Activities), "WalkToPlace")]
     internal static class WalkToPlacePatch
     {
@@ -169,7 +169,7 @@ namespace TwoEntrances
         }
     }
 
-    // Comprueba si una ruta de paseo guardada sigue empezando en la calle de la casa.
+    // Checks whether a saved walk still starts on the home's street.
     [HarmonyPatch(typeof(Activities), "StillThere")]
     internal static class StillTherePatch
     {
@@ -206,8 +206,8 @@ namespace TwoEntrances
         }
     }
 
-    // Antes de cada viaje el juego mira si la ruta empieza y acaba en la calle de la parcela, y si no, la rehace.
-    // Para los peatones hay que comparar con la calle de su puerta.
+    // Before each trip the game checks whether the route starts and ends on the lot's street, and rebuilds it if not.
+    // For pedestrians it has to be compared with the street of their door.
     [HarmonyPatch(typeof(TrafficManager), "Update")]
     internal static class RouteCheckPatch
     {
@@ -222,7 +222,7 @@ namespace TwoEntrances
         private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions)
         {
             List<CodeInstruction> code = new List<CodeInstruction>(instructions);
-            // Justo antes el juego llama a AwayLot(in agente, in hogar): de ahí se toma el agente.
+            // Just before, the game calls AwayLot(in agent, in household): the agent is taken from there.
             int call = code.FindIndex(i => i.Calls(AwayLot));
             if (call < 2 || (code[call - 2].opcode != OpCodes.Ldloca && code[call - 2].opcode != OpCodes.Ldloca_S))
             {
@@ -252,9 +252,9 @@ namespace TwoEntrances
         }
     }
 
-    // ---------- Entrar y salir a pie ----------
+    // ---------- Going in and out on foot ----------
 
-    // Estos métodos orientan al peatón con moveZ, la dirección de la calle al edificio.
+    // These methods orient the pedestrian with moveZ, the direction from the street to the building.
     [HarmonyPatch]
     internal static class WalkInAndOutPatch
     {
@@ -294,7 +294,7 @@ namespace TwoEntrances
                 }
                 Vector3 inward = door.inward.normalized;
                 Vector3 along = Vector3.Cross(Vector3.up, inward);
-                // Como el juego: no salen todos exactamente por el mismo punto.
+                // Like the game: they do not all leave by exactly the same point.
                 Vector3 position = door.position + along * (Mathf.Repeat(random * 7.31f, 1f) - 0.5f);
                 if (ModelDoor(lu, door, out Vector3 point))
                 {
@@ -313,14 +313,14 @@ namespace TwoEntrances
             }
         }
 
-        // La puerta que se abre, de los estilos que la traen, si está en el tramo elegido.
+        // The door that opens, in styles that have one, if it is on the chosen stretch.
         internal static bool ModelDoor(LotUnit lot, Door door, out Vector3 point)
         {
             return SGBuildingExtras.TryGetDoor(lot, out point) && Utils.Distance2D(point, door.position) < 3f;
         }
     }
 
-    // Si salen por otro lado, la puerta del modelo no se abre sola.
+    // If they leave by another side, the model's door does not open by itself.
     [HarmonyPatch(typeof(SGBuildingExtras), nameof(SGBuildingExtras.Door))]
     internal static class ModelDoorPatch
     {
@@ -343,10 +343,10 @@ namespace TwoEntrances
         }
     }
 
-    // ---------- Rampa del parking ----------
+    // ---------- Parking ramp ----------
 
-    // El juego pone la rampa en la columna que antes toca edificio, y deja para el final las que no dan a la calle.
-    // Mientras elige, se le dice que solo la columna del jugador da a la calle.
+    // The game puts the ramp in the column that reaches the building first, and leaves the ones not facing the street for last.
+    // While it chooses, it is told that only the player's column faces the street.
     [HarmonyPatch(typeof(LotParking), nameof(LotParking.DesignUndergroundParking))]
     internal static class RampPatch
     {
@@ -390,7 +390,7 @@ namespace TwoEntrances
         }
     }
 
-    // Aplicar un rediseño no avisa a los mods, como sí hace una construcción.
+    // Applying a redesign does not notify mods, unlike a construction.
     [HarmonyPatch(typeof(LotUnit), nameof(LotUnit.RedesignBuilding))]
     internal static class RedesignPatch
     {

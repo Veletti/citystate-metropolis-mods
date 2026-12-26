@@ -1,20 +1,20 @@
 namespace RoofCorners
 {
-    // Reglas puras, sin Unity, para poder probarlas fuera del juego.
+    // Pure rules, without Unity, so they can be tested outside the game.
     //
-    // Ejes. LotGrid: lotRotation = LookRotation(moveX) y moveZ = up x moveX. Por eso, en un bloque sin girar,
-    // +Z del bloque es una celda más en x (+i) y +X del bloque es una celda más en z (+j).
-    // Kit: juego (x, y, z) = Blender (-x, z, -y). Así, sin girar: W = +j, S = +i, E = -j, N = -i.
-    // Coincide con LotBuilding.bitwiseData (bits de lado libre 1 = +j, 2 = +i, 4 = -j, 8 = -i):
-    //   I giro 0 = bit 1 = abierta en W;  L giro 0 = bits 1 y 2 = abierta en W y S;  U giro 0 = bits 1, 2 y 8 = W, S y N.
-    // Cada giro del juego son 90 grados: +i pasa a +j y +j pasa a -i (en Blender, visto desde arriba, E pasa a S).
+    // Axes. LotGrid: lotRotation = LookRotation(moveX) and moveZ = up x moveX. So, in an unrotated block,
+    // +Z of the block is one more cell in x (+i) and +X of the block is one more cell in z (+j).
+    // Kit: game (x, y, z) = Blender (-x, z, -y). So, unrotated: W = +j, S = +i, E = -j, N = -i.
+    // Matches LotBuilding.bitwiseData (free side bits 1 = +j, 2 = +i, 4 = -j, 8 = -i):
+    //   I turn 0 = bit 1 = open to W;  L turn 0 = bits 1 and 2 = open to W and S;  U turn 0 = bits 1, 2 and 8 = W, S and N.
+    // Each turn in the game is 90 degrees: +i becomes +j and +j becomes -i (in Blender, seen from above, E becomes S).
     internal static class CornerRule
     {
         internal const byte ShapeL = 1;
         internal const byte ShapeI = 3;
         internal const byte ShapeO = 4;
 
-        // Esquinas en Blender, en el orden en que las recorre el giro del juego: SE -> SW -> NW -> NE -> SE.
+        // Corners in Blender, in the order the game's turn goes through them: SE -> SW -> NW -> NE -> SE.
         internal const int SE = 0;
         internal const int SW = 1;
         internal const int NW = 2;
@@ -25,7 +25,7 @@ namespace RoofCorners
             return shape == ShapeL || shape == ShapeI || shape == ShapeO;
         }
 
-        // Celda en diagonal que toca esa esquina del bloque, con el bloque girado.
+        // Diagonal cell that touches that corner of the block, with the block rotated.
         internal static void Diagonal(int corner, int rotation, out int di, out int dj)
         {
             switch ((corner + rotation) & 3)
@@ -37,7 +37,7 @@ namespace RoofCorners
             }
         }
 
-        // L: el rincón solo puede estar en NE. Impar = vacío; se conserva la pareja 0-2 o 1-3 que eligió el juego.
+        // L: the inner corner can only be at NE. Odd = empty; the pair 0-2 or 1-3 that the game chose is kept.
         internal static byte SubSetL(byte chosen, bool northEast)
         {
             return (byte)((chosen & 2) | (northEast ? 1 : 0));
@@ -48,8 +48,8 @@ namespace RoofCorners
             return (byte)((southEast ? 1 : 0) | (northEast ? 2 : 0));
         }
 
-        // O: empty tiene un bit por esquina vacía (1 << SE, etc.) con el bloque sin girar. Devuelve sub-set y giro.
-        // Piezas: 0 ninguna, 1 SE, 2 SE y NE, 3 SE y NW. Con tres o cuatro vacías se cubren dos contiguas.
+        // O: empty has one bit per empty corner (1 << SE, etc.) with the block unrotated. Returns sub-set and turn.
+        // Blocks: 0 none, 1 SE, 2 SE and NE, 3 SE and NW. With three or four empty ones, two adjacent ones are covered.
         internal static byte SubSetO(int empty, out int turn)
         {
             turn = 0;

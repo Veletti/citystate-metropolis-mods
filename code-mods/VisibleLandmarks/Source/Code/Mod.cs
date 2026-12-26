@@ -7,9 +7,9 @@ using UnityEngine.UI;
 
 namespace VisibleLandmarks
 {
-    // Los props gigantes de los mods (monumentos) se siguen viendo de lejos.
-    // El juego los borra a unos 1.000 m; aquí, a partir de ahí se dibuja solo su modelo lejano.
-    // No guarda nada en la partida: al quitar el mod, todo vuelve a ser como antes.
+    // The giant props of mods (landmarks) stay visible from afar.
+    // The game removes them at about 1,000 m; here, from there on only their far model is drawn.
+    // Saves nothing in the city: when the mod is removed, everything is as before.
     public class VisibleLandmarksMod : SGCodeMod
     {
         [Serializable]
@@ -20,8 +20,8 @@ namespace VisibleLandmarks
             public float distance = 6000f;
         }
 
-        // El mapa mide 8.192 m de lado. Con 16.000 m, un monumento se ve entero de una esquina a la otra
-        // con la cámara en lo más alto, porque el juego empieza a difuminar al 80 % de la distancia.
+        // The map is 8,192 m on each side. With 16,000 m, a landmark is fully visible from one corner to the other
+        // with the camera at its highest, because the game starts fading at 80% of the distance.
         private const float MinDistance = 1500f;
 
         private const float MaxDistance = 16000f;
@@ -62,7 +62,7 @@ namespace VisibleLandmarks
             ui.AddText("16000 m covers the whole map. You can also type a number in the box.");
         }
 
-        // Barra y casilla en la misma fila: al mover una cambia la otra.
+        // Slider and box on the same row: moving one changes the other.
         private void AddDistance(SGModSettingsUI ui)
         {
             TMP_InputField box = null;
@@ -73,7 +73,7 @@ namespace VisibleLandmarks
                 SetDistance(rounded);
             });
 
-            // El número del tirador casi no se lee: lo sustituye la casilla.
+            // The handle's number is barely readable: the box replaces it.
             TMP_Text knob = slider.handleRect.GetComponentInChildren<TMP_Text>(true);
             if (knob != null)
             {
@@ -117,7 +117,7 @@ namespace VisibleLandmarks
             FarView.Configure(settings.enabled, settings.distance);
         }
 
-        // Si algo falla (por ejemplo, tras una actualización del juego), avisa una vez y se aparta.
+        // If something fails (for example, after a game update), it warns once and steps aside.
         internal static void Fail(Exception exception)
         {
             if (failed)

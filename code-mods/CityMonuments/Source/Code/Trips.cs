@@ -4,15 +4,15 @@ using UnityEngine;
 
 namespace CityMonuments
 {
-    // Quién sale de casa para ver un monumento y cómo llega.
-    // El juego solo manda a los bancos a quien va andando al trabajo, y siempre al sitio más cercano. Con coche no iba nadie.
-    // Aquí cada hogar que sale puede ir a cualquiera a su alcance, más fácilmente cuanto mayor sea y más cerca esté.
-    // Quien tiene coche lo deja: sale a pie y, al volver a casa, recupera el coche.
+    // Who leaves home to see a monument and how they get there.
+    // The game only sends people to benches if they walk to work, and always to the closest place. Nobody with a car went.
+    // Here every household that goes out can go to any monument within reach, more likely the bigger and closer it is.
+    // People with a car leave it: they go out on foot and get the car back when they return home.
     public static class Trips
     {
         private class Route
         {
-            public Vector2Int[] there; // null: no se puede llegar andando
+            public Vector2Int[] there; // null: cannot be reached on foot
             public Vector2Int[] back;
             public int links;
             public int network;
@@ -23,16 +23,16 @@ namespace CityMonuments
 
         private delegate void SetOut(Activities activities, ref TrafficAgent ta, Activity activity, ActivityRoutes routes);
 
-        private const float ShortestReach = 400f; // Una estatua; el mayor llega hasta la distancia de las opciones
-        private const float MostLeaving = 0.5f;   // Por muchos monumentos que haya, la mitad sigue con su vida
-        private const int RouteTicks = 36000;     // Diez minutos de juego
+        private const float ShortestReach = 400f; // A statue; the biggest one reaches the distance set in the options
+        private const float MostLeaving = 0.5f;   // However many monuments there are, half of them get on with their lives
+        private const int RouteTicks = 36000;     // Ten game minutes
         private const int MostRoutes = 20000;
 
         private static readonly WalkToPlace walkToPlace = AccessTools.MethodDelegate<WalkToPlace>(AccessTools.Method(typeof(Activities), "WalkToPlace"));
         private static readonly SetOut setOut = AccessTools.MethodDelegate<SetOut>(AccessTools.Method(typeof(Activities), "SetOut"));
 
         private static readonly Dictionary<(int home, Monument monument), Route> routes = new Dictionary<(int, Monument), Route>();
-        private static readonly HashSet<int> onFoot = new HashSet<int>(); // Los que han dejado el coche en casa
+        private static readonly HashSet<int> onFoot = new HashSet<int>(); // The ones who left the car at home
         private static readonly List<byte> walkers = new List<byte>();
         private static readonly List<(Monument monument, float pull)> options = new List<(Monument, float)>();
         private static bool changing;
@@ -49,13 +49,13 @@ namespace CityMonuments
             return Mathf.Lerp(ShortestReach, Mathf.Max(ShortestReach, CityMonumentsMod.Options.distance), monument.size);
         }
 
-        // Qué parte de los hogares que salen de una casa a esta distancia van a verlo.
+        // What share of the households leaving a home at this distance go to see it.
         public static float Pull(float size, float distance, float reach)
         {
             return distance >= reach ? 0f : CityMonumentsMod.Options.pull / 100f * size * (1f - distance / reach);
         }
 
-        // true: este hogar sale a ver un monumento y ya está todo preparado.
+        // true: this household is going out to see a monument and everything is ready.
         public static bool Depart(ref TrafficAgent ta)
         {
             if (Monuments.All.Count == 0 || ta.householdType != 0 || ta.commute > 1)
@@ -65,7 +65,7 @@ namespace CityMonuments
             Ages age = TrafficManager._.agentTypes[ta.agentTypeIndex].age;
             if (age == Ages.Child || age == Ages.Teen)
             {
-                return false; // Van al colegio
+                return false; // They go to school
             }
             LotUnit home = LotManager._.GetLot(ta.homeLotIndex);
             if (home == null || !LotManager._.TryGetAgentHousehold(ta, out LotHousehold household))
@@ -80,10 +80,10 @@ namespace CityMonuments
                 float pull = Pull(monument.size, Utils.Distance2D(monument.place.position, home.data.center), Reach(monument));
                 if (pull <= 0f)
                 {
-                    continue; // Lejos de esta casa: con cientos de estatuas, lo demás sale caro
+                    continue; // Far from this home: with hundreds of statues, the rest is expensive
                 }
                 Monuments.Refresh(monument);
-                // "visitors" incluye a los que están de camino y de vuelta: si solo cupieran los del aforo, casi nunca se llenaría.
+                // "visitors" includes the ones on the way there and back: if only the capacity were allowed, it would almost never fill up.
                 if (monument.place.visitors < monument.place.capacity * 2 && monument.Present < monument.place.capacity)
                 {
                     options.Add((monument, pull));
@@ -139,7 +139,7 @@ namespace CityMonuments
             return route;
         }
 
-        // Cambia el coche aparcado en casa por una persona. El hogar guardado no se toca: sigue teniendo coche.
+        // Swaps the car parked at home for a person. The saved household is not touched: it still has a car.
         private static bool LeaveCar(ref TrafficAgent ta, LotUnit home, LotHousehold household)
         {
             if (walkers.Count == 0)
@@ -159,17 +159,17 @@ namespace CityMonuments
             }
             LotHousehold walker = household;
             walker.commute = 1;
-            walker.agentType = walkers[(household.homeHouseholdIndex * 31 + household.homeLotIndex * 17) % walkers.Count]; // Siempre la misma persona
+            walker.agentType = walkers[(household.homeHouseholdIndex * 31 + household.homeLotIndex * 17) % walkers.Count]; // Always the same person
             walker.goingToWork = true;
             ta.FreeParkingSlot(ref ta, home);
             int wait = ta.waitUntilTick;
             Replace(ref ta, walker);
-            ta.waitUntilTick = wait; // Una persona nueva esperaría en casa varios minutos: esta sale ya
+            ta.waitUntilTick = wait; // A new person would wait at home for several minutes: this one leaves now
             onFoot.Add(ta.allAgentsIndex);
             return true;
         }
 
-        // Alguien acaba de entrar en casa. Si había dejado el coche, vuelve a ser quien era.
+        // Someone has just got home. If they had left the car, they become who they were again.
         public static void Home(ref TrafficAgent ta)
         {
             if (changing || onFoot.Count == 0 || !ta.goingToWork || ta.activity != Activity.None || !onFoot.Remove(ta.allAgentsIndex))
@@ -195,7 +195,7 @@ namespace CityMonuments
             {
                 changing = false;
             }
-            VPIGAgentManager._.ClearAgentHistory(ta.allAgentsIndex); // Que no se dibuje a medio camino entre coche y persona
+            VPIGAgentManager._.ClearAgentHistory(ta.allAgentsIndex); // So that it is not drawn halfway between car and person
         }
     }
 }

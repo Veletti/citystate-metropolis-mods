@@ -4,7 +4,7 @@ using UnityEngine.UI;
 
 namespace CityMonuments
 {
-    // La ficha de un monumento, que sale al hacer clic en él como la de un edificio.
+    // A monument's card, shown when you click it, like a building's.
     public class MonumentCard : MonoBehaviour
     {
         private const float Width = 820f;
@@ -30,7 +30,7 @@ namespace CityMonuments
             Close();
             if (Census._.gameObject.activeSelf)
             {
-                Census._.ClosePanel(); // Una ficha cada vez
+                Census._.ClosePanel(); // One card at a time
             }
             SGModUIResources kit = SGModUIResources._;
             RectTransform window = kit.CreateWindow(monument.Name, Width, Height, out RectTransform content);
@@ -40,7 +40,7 @@ namespace CityMonuments
             current = card;
             float inside = Width - 96f;
             string[] labels = T("card.labels").Split('\n');
-            for (int i = 0; i < Rows; i++) // Una etiqueta por línea: en una sola, un texto largo se llevaba por delante los siguientes
+            for (int i = 0; i < Rows; i++) // One label per line: in a single one, a long text pushed out the ones after it
             {
                 kit.CreateLabel(content, i < labels.Length ? labels[i] : "", 0f, Row * i, inside * 0.68f, Row, 28f);
                 card.values[i] = kit.CreateLabel(content, "", inside * 0.68f, Row * i, inside * 0.32f, Row, 28f, TextAlignmentOptions.MidlineRight);
@@ -59,7 +59,7 @@ namespace CityMonuments
             }
         }
 
-        // Al lado del ratón, sin salirse de la pantalla ni tapar el monumento.
+        // Next to the mouse, without leaving the screen or covering the monument.
         private static Vector2 Beside(RectTransform window)
         {
             RectTransform parent = (RectTransform)window.parent;
@@ -71,14 +71,14 @@ namespace CityMonuments
             Vector2 middle = mouse + new Vector2(aside, 0f);
             middle.x = Mathf.Clamp(middle.x, area.xMin + Width / 2f, Mathf.Max(area.xMin + Width / 2f, area.xMax - Width / 2f));
             middle.y = Mathf.Clamp(middle.y, area.yMin + Height / 2f, Mathf.Max(area.yMin + Height / 2f, area.yMax - Height / 2f));
-            return middle - area.center; // Las ventanas se anclan al centro
+            return middle - area.center; // Windows are anchored to the center
         }
 
         private void Update()
         {
             if (!Monuments.All.Contains(monument))
             {
-                Close(); // Lo han demolido
+                Close(); // It has been demolished
             }
             else if (Time.unscaledTime >= nextRefresh)
             {

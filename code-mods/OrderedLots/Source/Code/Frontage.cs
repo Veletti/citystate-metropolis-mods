@@ -4,33 +4,33 @@ using UnityEngine;
 
 namespace OrderedLots
 {
-    // Los puntos azules de un lado de una calle, de izquierda a derecha mirando hacia dentro de la manzana,
-    // y el punto blanco que le toca a cada uno.
+    // The blue points of one side of a street, from left to right looking into the block,
+    // and the white point that belongs to each one.
     public class Row
     {
-        // Posición de cada punto en la lista de azules.
+        // Position of each point in the list of blue ones.
         public List<int> blue = new List<int>();
 
         public List<Vector3> front = new List<Vector3>();
 
-        // Punto del fondo; solo vale donde "open" es true (nada lo impide desde la acera).
+        // Point at the back; only valid where "open" is true (nothing blocks it from the sidewalk).
         public Vector3[] back;
 
         public bool[] open;
 
-        // false donde el punto blanco caería dentro de lo que ya ocupa otra calle.
+        // false where the white point would fall inside what another street already takes.
         public bool[] shown;
     }
 
-    // Geometría pura, sin tocar el juego: se puede probar fuera de él.
+    // Pure geometry, without touching the game: it can be tested outside it.
     public static class Frontage
     {
-        // Giro máximo entre dos puntos seguidos de la misma calle (coseno de 40 grados).
+        // Maximum turn between two consecutive points of the same street (cosine of 40 degrees).
         private const float MinCosine = 0.766f;
 
         private const int MaxPoints = 400;
 
-        // Reparte los puntos en casillas grandes para no compararlos todos con todos.
+        // Sorts the points into large cells so they are not all compared with each other.
         public class PointGrid
         {
             private readonly Dictionary<Vector2Int, List<int>> cells = new Dictionary<Vector2Int, List<int>>();
@@ -54,7 +54,7 @@ namespace OrderedLots
                 }
             }
 
-            // Los puntos a menos de "size" (y alguno más).
+            // The points closer than "size" (and a few more).
             public void Near(Vector3 position, List<int> found)
             {
                 found.Clear();
@@ -82,7 +82,7 @@ namespace OrderedLots
             return new PointGrid(points, 2.2f * cell);
         }
 
-        // Sigue la fila de puntos azules que pasa por "seed" hacia los dos lados y se para en las esquinas.
+        // Follows the row of blue points through "seed" in both directions and stops at the corners.
         public static Row Follow(PointGrid grid, int seed, Vector3 inward, float cell, float depth, Func<Vector3, bool> isFree)
         {
             HashSet<int> used = new HashSet<int> { seed };
@@ -142,13 +142,13 @@ namespace OrderedLots
                 {
                     break;
                 }
-                // En una curva cerrada, las líneas hacia dentro se cruzarían: ahí se corta, como en una esquina.
+                // On a tight curve, the inward lines would cross: it is cut there, as at a corner.
                 float turn = Vector3.Dot(nextDirection - direction, Inward(direction, side));
                 if (nextLength - depth * turn < 0.3f * nextLength)
                 {
                     break;
                 }
-                // Entre los dos puntos tiene que haber suelo libre, no una calle ni una parcela hecha.
+                // Between the two points there must be free ground, not a street or an existing lot.
                 Vector3 middle = (points[current] + points[next]) * 0.5f;
                 if (!isFree(middle + Inward(nextDirection, side)))
                 {
@@ -167,7 +167,7 @@ namespace OrderedLots
             return Vector3.Cross(direction, Vector3.up) * side;
         }
 
-        // Hacia dentro de la manzana en el punto "at" de la fila.
+        // Into the block at point "at" of the row.
         public static Vector3 InwardAt(IReadOnlyList<Vector3> row, int at)
         {
             Vector3 along = Vector3.zero;
@@ -182,7 +182,7 @@ namespace OrderedLots
             return Vector3.Cross(along, Vector3.up).normalized;
         }
 
-        // De más larga a más corta (en casillas); los empates, por orientación y posición.
+        // From longest to shortest (in cells); ties, by direction and position.
         public static void Sort(List<Row> rows, float cell)
         {
             Dictionary<Row, float[]> keys = new Dictionary<Row, float[]>();
@@ -217,8 +217,8 @@ namespace OrderedLots
             });
         }
 
-        // Quita los cruces: la primera fila sale entera, y cada una de las siguientes solo donde no pisa
-        // la franja (de la acera al fondo) de las anteriores.
+        // Removes the crossings: the first row is kept whole, and each of the next ones only where it does not overlap
+        // the strip (from the sidewalk to the back) of the previous ones.
         public static void HideCrossings(IReadOnlyList<Row> rows, float cell)
         {
             for (int r = 0; r < rows.Count; r++)
@@ -262,7 +262,7 @@ namespace OrderedLots
             return false;
         }
 
-        // Al recortar una fila puede quedar un punto suelto que no sirve para cerrar nada: fuera.
+        // Cutting a row can leave a single point that cannot close anything: removed.
         public static void HideStrays(Row row, bool[] added)
         {
             bool Has(bool[] flags, int at) => at >= 0 && at < flags.Length && flags[at];

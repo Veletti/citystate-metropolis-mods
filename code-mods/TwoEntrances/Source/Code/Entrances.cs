@@ -4,34 +4,34 @@ using UnityEngine;
 
 namespace TwoEntrances
 {
-    // Lo que elige el jugador para un edificio. Se guarda por casillas, no por metros, para que aguante una ampliación.
+    // What the player chooses for a building. Saved by cells, not meters, so it survives an extension.
     [Serializable]
     public class Entrance
     {
         public int lot;
 
-        public Vector3 center;      // Para comprobar que la parcela sigue siendo la misma
+        public Vector3 center;      // To check that the lot is still the same one
 
-        public int walkSide = -1;   // 0 calle de la parcela, 1 fondo, 2 y 3 costados; -1 = puerta normal del juego
+        public int walkSide = -1;   // 0 the lot's street, 1 back, 2 and 3 sides; -1 = the game's normal door
 
         public int walkX;
 
         public int walkZ;
 
-        public int portal;          // La puerta del mod: 0 la que decida el mod, 1 puesta, 2 quitada
+        public int portal;          // The mod's door: 0 whatever the mod decides, 1 added, 2 removed
 
-        public int carX = -1;       // Columna de la rampa; -1 = la que elija el juego
+        public int carX = -1;       // Column of the ramp; -1 = the one the game chooses
 
-        public Vector3 walkAt;      // La casilla y el lado de la puerta, en el mundo, por si la parcela se cuenta desde otra calle
+        public Vector3 walkAt;      // The cell and side of the door, in the world, in case the lot is counted from another street
 
         public Vector3 walkOut;
 
-        public Vector3 front;       // Hacia dentro desde la calle de los coches; cero = guardado con la versión 0.1
+        public Vector3 front;       // Inwards from the cars' street; zero = saved with version 0.1
 
-        public Vector3 home;        // Lo mismo, desde la calle original, si se ha cambiado
+        public Vector3 home;        // The same, from the original street, if it has been changed
     }
 
-    // Una puerta de peatones ya situada en el mundo.
+    // A pedestrian door already located in the world.
     public class Door
     {
         public int side;
@@ -40,11 +40,11 @@ namespace TwoEntrances
 
         public int z;
 
-        public Vector3 position;    // En la fachada
+        public Vector3 position;    // On the facade
 
-        public Vector3 edge;        // En el borde de la parcela, junto a la acera
+        public Vector3 edge;        // On the edge of the lot, next to the sidewalk
 
-        public Vector3 inward;      // De la calle hacia el edificio, con el largo de una casilla (como LotData.moveZ)
+        public Vector3 inward;      // From the street towards the building, one cell long (like LotData.moveZ)
 
         public int road;
 
@@ -81,21 +81,21 @@ namespace TwoEntrances
             located.Clear();
         }
 
-        // Las calles o el edificio han cambiado: se vuelven a situar las puertas cuando hagan falta.
+        // The streets or the building have changed: the doors are located again when needed.
         public static void Forget()
         {
             located.Clear();
         }
 
-        // Un edificio por línea. Unity puede ignorar sin avisar las listas de clases propias en las DLL que se cargan con el
-        // juego en marcha; un objeto suelto con números y vectores sí lo guarda. Hasta la 0.8 era una sola lista.
+        // One building per line. Unity can silently ignore lists of custom classes in DLLs that are loaded while the
+        // game is running; a single object with numbers and vectors is saved. Up to 0.8 it was one list.
         public static void Load(string text)
         {
             const string List = "{\"entrances\":[";
             text = text.Trim();
             if (text.StartsWith(List) && text.EndsWith("]}"))
             {
-                // Las llaves de los vectores van seguidas de una coma y otro nombre, nunca de otra llave
+                // The braces of the vectors are followed by a comma and another name, never by another brace
                 text = text.Substring(List.Length, text.Length - List.Length - 2).Replace("},{", "}\n{");
             }
             foreach (string line in text.Split(new[] { '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries))
@@ -111,7 +111,7 @@ namespace TwoEntrances
                 }
                 catch (ArgumentException exception)
                 {
-                    TwoEntrancesMod.Report(exception); // Una línea estropeada no se lleva las demás
+                    TwoEntrancesMod.Report(exception); // One broken line does not take the others with it
                 }
             }
         }
@@ -138,7 +138,7 @@ namespace TwoEntrances
             {
                 return null;
             }
-            // El borrador de un rediseño comparte número con la parcela, y vale igual: es el mismo sitio.
+            // The draft of a redesign shares its number with the lot, and it is just as valid: it is the same place.
             Vector3 offset = entrance.center - lot.data.center;
             offset.y = 0f;
             return offset.sqrMagnitude < 4f ? entrance : null;
@@ -158,7 +158,7 @@ namespace TwoEntrances
         public static void SetDoor(LotUnit lot, Door door)
         {
             Entrance entrance = GetOrAdd(lot);
-            entrance.portal = 0; // Otro lado, otra fachada: se vuelve a mirar si falta puerta
+            entrance.portal = 0; // Another side, another facade: whether a door is missing is checked again
             entrance.walkSide = door.side;
             entrance.walkX = door.x;
             entrance.walkZ = door.z;
@@ -166,7 +166,7 @@ namespace TwoEntrances
             located.Remove(lot.data.lotIndex);
         }
 
-        // Anota en el mundo lo que está guardado en casillas.
+        // Writes down in the world what is saved in cells.
         public static void Remember(LotUnit lot, Entrance entrance)
         {
             entrance.front = lot.data.moveZ;
@@ -177,7 +177,7 @@ namespace TwoEntrances
             }
         }
 
-        // Lo contrario: la parcela se cuenta ahora desde otra calle, y la puerta no se ha movido.
+        // The opposite: the lot is now counted from another street, and the door has not moved.
         public static void Reread(LotUnit lot, Entrance entrance)
         {
             if (entrance.walkSide < 0)
@@ -217,7 +217,7 @@ namespace TwoEntrances
             }
         }
 
-        // La puerta de peatones elegida, o null si el edificio usa la normal (o si ya no hay calle por ese lado).
+        // The chosen pedestrian door, or null if the building uses the normal one (or if there is no longer a street on that side).
         public static Door GetDoor(LotUnit lot)
         {
             Entrance entrance = Get(lot);
@@ -247,7 +247,7 @@ namespace TwoEntrances
             return lot != null && lot.data == data ? GetDoor(lot) : null;
         }
 
-        // Todos los sitios donde este edificio puede tener la puerta de peatones.
+        // All the places where this building can have its pedestrian door.
         public static List<Door> PossibleDoors(LotUnit lot)
         {
             List<Door> doors = new List<Door>();
@@ -265,7 +265,7 @@ namespace TwoEntrances
                     }
                 }
             }
-            // Las piezas de esquina no siempre traen puerta: si ese lado tiene tramos rectos, solo se ofrecen estos.
+            // Corner blocks do not always have a door: if that side has straight stretches, only those are offered.
             List<Door> straight = doors.FindAll(door => lot.GetTileAt(door.x, door.z).shape[0] == (byte)Shape.I);
             doors.RemoveAll(door => !straight.Contains(door) && straight.Exists(other => other.side == door.side));
             return doors;
@@ -283,7 +283,7 @@ namespace TwoEntrances
             {
                 return null;
             }
-            // Desde la fachada hacia fuera, hasta salir de la parcela. No puede haber más edificio por medio.
+            // From the facade outwards, until leaving the lot. There cannot be more building in between.
             int stepX = side == 2 ? -1 : side == 3 ? 1 : 0;
             int stepZ = side == 0 ? -1 : side == 1 ? 1 : 0;
             LotTile last = tile;
@@ -312,7 +312,7 @@ namespace TwoEntrances
                 return null;
             }
             float percent = Utils.GetSplinePercentAtPosition(road, edge);
-            // Sin acera de este lado no se puede salir a pie.
+            // Without a sidewalk on this side there is no way out on foot.
             bool left = Utils.IsLeftOfSpline(road, percent, tile.position);
             TrafficNode sidewalk = RoadManager.GetTrafficNode(road.allRoadsIndex, left ? 19 : 0);
             if (!sidewalk.exists || sidewalk.commute != 1)
@@ -332,7 +332,7 @@ namespace TwoEntrances
             };
         }
 
-        // La misma búsqueda que hace el juego en LotManager.LookForNewRoadAccess, pero hacia el lado elegido.
+        // The same search the game does in LotManager.LookForNewRoadAccess, but towards the chosen side.
         internal static SplineComputer RoadBeside(Vector3 edge, Vector3 outward)
         {
             if (!LotGrid.RoadAhead(edge, outward, out float gap))

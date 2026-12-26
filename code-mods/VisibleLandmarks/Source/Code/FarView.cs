@@ -6,18 +6,18 @@ using UnityEngine;
 
 namespace VisibleLandmarks
 {
-    // Cómo funciona:
-    // - El juego usa una sola distancia para todos los props de tamaño 5 y 6. Aquí se alarga, y a la vez se
-    //   pone el límite de siempre a cada modelo, menos a los modelos lejanos de los monumentos.
-    // - Cuando la cámara se aleja, el monumento pasa a ser su modelo lejano, que no tiene ese límite.
-    //   El cambio ocurre cuando el juego YA dibuja el modelo lejano, así que no se ve ningún salto.
-    // De cerca no cambia nada: ni modelos, ni sombras, ni distancias.
+    // How it works:
+    // - The game uses a single distance for all props of size 5 and 6. Here it is extended, and at the same time
+    //   the usual limit is set on every model except the far models of the landmarks.
+    // - When the camera moves away, the landmark becomes its far model, which does not have that limit.
+    //   The change happens when the game is ALREADY drawing the far model, so there is no visible jump.
+    // Up close nothing changes: neither models, nor shadows, nor distances.
     internal static class FarView
     {
-        // Lado mínimo, en metros, para tratar un prop de mod como monumento.
+        // Minimum side, in meters, to treat a modded prop as a landmark.
         public const float MinSize = 25f;
 
-        // El juego pasa al modelo lejano al 36-44 % de su distancia y empieza a borrarlo al 80 %.
+        // The game switches to the far model at 36-44% of its distance and starts fading it out at 80%.
         private const float GoFar = 0.6f;
 
         private const float GoNear = 0.55f;
@@ -52,10 +52,10 @@ namespace VisibleLandmarks
 
         private static readonly Dictionary<int, Landmark> landmarks = new Dictionary<int, Landmark>();
 
-        // Límite original de cada modelo, para poder recalcularlo o devolverlo.
+        // Original limit of each model, to be able to recompute it or restore it.
         private static readonly List<float> originalLimits = new List<float>();
 
-        // Modelo lejano de cada monumento y el cercano al que pertenece.
+        // Far model of each landmark and the near one it belongs to.
         private static readonly Dictionary<int, int> farGeometries = new Dictionary<int, int>();
 
         private static readonly List<int> gone = new List<int>();
@@ -64,7 +64,7 @@ namespace VisibleLandmarks
 
         private static float gameDistance;
 
-        // Lo último que este mod escribió en el juego.
+        // The last thing this mod wrote into the game.
         private static float writtenDistance;
 
         private static float wantedDistance = 6000f;
@@ -110,7 +110,7 @@ namespace VisibleLandmarks
             float inGame = (float)Distance.GetValue(current);
             if (gameDistance <= 0f || (!dirty && inGame != writtenDistance))
             {
-                // El juego (u otro mod) ha fijado la distancia sin pasar por el aviso de SetDistanceDefaults.
+                // The game (or another mod) has set the distance without going through the SetDistanceDefaults notice.
                 gameDistance = inGame;
                 dirty = true;
             }
@@ -128,7 +128,7 @@ namespace VisibleLandmarks
                 Landmark landmark = pair.Value;
                 if (slotGeometry[pair.Key] != landmark.near)
                 {
-                    gone.Add(pair.Key); // Demolido: el juego ya ha soltado ese hueco.
+                    gone.Add(pair.Key); // Demolished: the game has already released that slot.
                     continue;
                 }
                 float share = Vector3.Distance(landmark.center, camera) / gameDistance;
@@ -145,7 +145,7 @@ namespace VisibleLandmarks
             gone.Clear();
         }
 
-        // Deja el juego como estaba.
+        // Leaves the game as it was.
         public static void Stop()
         {
             enabled = false;
@@ -159,7 +159,7 @@ namespace VisibleLandmarks
             }
             catch (Exception)
             {
-                // Ya se ha avisado del primer fallo.
+                // The first failure has already been reported.
             }
         }
 
@@ -186,7 +186,7 @@ namespace VisibleLandmarks
                 float result = original;
                 if (farGeometries.TryGetValue(i, out int near))
                 {
-                    // Un prop que no da sombra de cerca tampoco la da de lejos.
+                    // A prop that casts no shadow up close casts none from afar either.
                     shadows.SetValue(value, shadows.GetValue(item.GetValue(geometries, new object[] { near })));
                 }
                 else if (enabled)
@@ -200,7 +200,7 @@ namespace VisibleLandmarks
             Distance.SetValue(current, writtenDistance);
         }
 
-        // Cambia el modelo que dibuja una instancia. Devuelve false si el juego aún no la ha preparado.
+        // Changes the model an instance draws. Returns false if the game has not prepared it yet.
         private static bool Swap(VPIGPropManager current, int slot, int from, int to)
         {
             object records = Records.GetValue(current);
@@ -218,14 +218,14 @@ namespace VisibleLandmarks
             return true;
         }
 
-        // Espera a que acabe el dibujo del fotograma anterior antes de tocar sus datos.
+        // Waits for the previous frame's drawing to finish before touching its data.
         private static void Finish(VPIGPropManager current)
         {
             object jobs = Jobs.GetValue(current);
             jobs.GetType().GetMethod("Complete", Type.EmptyTypes).Invoke(jobs, null);
         }
 
-        // Cada partida cargada crea un gestor nuevo: se olvida todo lo del anterior.
+        // Each loaded city creates a new manager: everything from the previous one is forgotten.
         private static void Use(VPIGPropManager current)
         {
             if (ReferenceEquals(manager, current))

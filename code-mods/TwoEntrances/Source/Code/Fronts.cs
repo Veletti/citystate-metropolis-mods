@@ -3,15 +3,15 @@ using UnityEngine;
 
 namespace TwoEntrances
 {
-    // En el tramo del garaje sigue detrás la planta baja de siempre, y lo que esta tenga en relieve (contraventanas, toldos, faroles)
-    // asoma por delante. Cada pieza se guarda partida: la pared lisa por un lado y, por otro, el relieve de cada fachada.
-    // En ese tramo se dibuja la pared con el relieve de las demás fachadas, pero no el de la puerta.
-    // Lo mismo sirve para la puerta del mod, que además lleva alrededor un paño de pared que tapa las ventanas.
+    // At the garage stretch the usual ground floor is still behind, and whatever sticks out of it (shutters, awnings, lamps)
+    // shows in front. Each block is stored split: the flat wall on one side and, on the other, the relief of each facade.
+    // At that stretch the wall is drawn with the relief of the other facades, but not the door's.
+    // The same is used for the mod's door, which also has a wall panel around it that covers the windows.
     internal static class Garages
     {
-        private const float Top = 3.05f;       // Hasta donde llega la puerta del garaje con su marquesina
+        private const float Top = 3.05f;       // How far the garage door and its canopy reach
 
-        private const float High = 2.9f;       // Altura del paño de pared, hasta el borde del primer piso
+        private const float High = 2.9f;       // Height of the wall panel, up to the edge of the first floor
 
         private const float Tile = 6f;
 
@@ -19,9 +19,9 @@ namespace TwoEntrances
         {
             public int wall;
 
-            public readonly Dictionary<int, int> panels = new Dictionary<int, int>();  // Fachada -> paño de pared lisa hasta el primer piso
+            public readonly Dictionary<int, int> panels = new Dictionary<int, int>();  // Facade -> flat wall panel up to the first floor
 
-            public readonly Dictionary<int, int> reliefs = new Dictionary<int, int>(); // Fachada (0 a 3) -> pieza con su relieve
+            public readonly Dictionary<int, int> reliefs = new Dictionary<int, int>(); // Facade (0 to 3) -> block with its relief
         }
 
         private static readonly Vector3[] Sides = { new Vector3(1f, 0f, 0f), new Vector3(0f, 0f, 1f), new Vector3(-1f, 0f, 0f), new Vector3(0f, 0f, -1f) };
@@ -50,7 +50,7 @@ namespace TwoEntrances
             }
         }
 
-        // pane: la malla de cristal que acompaña a la pieza, o -1.
+        // pane: the glass mesh that goes with the block, or -1.
         public static void Prepare(VPIGCatalog catalog, int id, int pane)
         {
             if (pieces.ContainsKey(id))
@@ -103,13 +103,13 @@ namespace TwoEntrances
             if (inside.Count == 0)
             {
                 VPIGVertex any = Soup.Read(catalog, id)[0];
-                inside.AddRange(new[] { any, any, any }); // Un triángulo sin superficie: no se dibuja nada
+                inside.AddRange(new[] { any, any, any }); // A triangle with no area: nothing is drawn
             }
             piece.wall = Soup.Add(catalog, inside, brick);
             pieces.Add(id, piece);
         }
 
-        // Un trozo de textura puesto en la fachada: qué punto de la imagen toca en cada metro.
+        // A piece of texture placed on the facade: which point of the image falls on each meter.
         private class Paint
         {
             public Vector2 origin;
@@ -127,8 +127,8 @@ namespace TwoEntrances
             public float low = float.MaxValue;
         }
 
-        // Pared lisa por delante de las ventanas de esa fachada. La textura continúa la de la pared que la rodea: es la que va de
-        // lado a lado y llega al suelo. Si no hay ninguna así (fachadas todas de cristal), no se pone.
+        // Flat wall in front of the windows of that facade. The texture continues that of the wall around it: the one that goes from
+        // side to side and reaches the ground. If there is none like that (facades all of glass), it is not added.
         internal static List<VPIGVertex> Panel(List<VPIGVertex> piece, int side, float plane)
         {
             const float Out = 0.04f;
@@ -179,7 +179,7 @@ namespace TwoEntrances
             }
             if (wall == null)
             {
-                // Fachadas casi todas de cristal: vale el trozo de pared que más se vea abajo, si su dibujo da para toda la casilla.
+                // Facades almost all of glass: the most visible piece of wall at the bottom is used, if its pattern covers the whole cell.
                 foreach (Paint paint in paints)
                 {
                     if (paint.low < 0.3f && paint.area > 0.4f && Whole(paint) && (wall == null || paint.area > wall.area))
@@ -212,8 +212,8 @@ namespace TwoEntrances
             return panel;
         }
 
-        // Los muros ocupan media textura en los edificios del juego y un cuarto en los atlas de otros mods: el paño entero tiene que
-        // caber en su recuadro, para no enseñar el de al lado. En los del juego, un recuadro es siempre el de las ventanas.
+        // Walls take up half a texture in the game's buildings and a quarter in other mods' atlases: the whole panel has to
+        // fit in its square, so the next one does not show. In the game's textures, one square is always the windows'.
         private static bool Whole(Paint paint)
         {
             float cell = Mathf.Abs(paint.along.x) > 0.045f ? 0.5f : 0.25f;
@@ -300,8 +300,8 @@ namespace TwoEntrances
             }
         }
 
-        // Quita el relieve de la fachada que mira hacia ahí, también en sus cristales (los miradores los llevan por delante del muro).
-        // Devuelve el paño de pared lisa de esa fachada, o -1.
+        // Removes the relief of the facade facing that way, also in its glass (bay windows have it in front of the wall).
+        // Returns the flat wall panel of that facade, or -1.
         public static int Clean(VPIGCatalog catalog, VPIGLotRecord record, VPIGBlockRecord block, Vector3 street)
         {
             int hidden = Side(Soup.Local(block, street));
@@ -317,7 +317,7 @@ namespace TwoEntrances
                 {
                     continue;
                 }
-                bool same = part.lod1GeometryId == part.lod0GeometryId; // Sin modelo lejano propio: el relieve también se ve de lejos
+                bool same = part.lod1GeometryId == part.lod0GeometryId; // Without a far model of its own: the relief is also seen from afar
                 part.lod0GeometryId = piece.wall;
                 part.lod0VertexCount = (int)catalog.Geometry(piece.wall).vertexCount;
                 if (same)
@@ -354,11 +354,11 @@ namespace TwoEntrances
         }
     }
 
-    // La puerta del propio mod, para los edificios cuyo autor no ha puesto ninguna en el lado elegido: un portal de hierro oscuro
-    // y cristal, con marquesina. Usa una textura que siempre está en el juego.
+    // The mod's own door, for buildings whose author put none on the chosen side: a doorway of dark iron
+    // and glass, with a canopy. It uses a texture that is always in the game.
     internal static class Portals
     {
-        private const float Half = 1.05f;      // Media anchura del portal
+        private const float Half = 1.05f;      // Half the width of the doorway
 
         private const float High = 2.6f;
 
@@ -393,8 +393,8 @@ namespace TwoEntrances
             }
         }
 
-        // ¿Lleva este edificio la puerta del mod? Sola, si el autor pone sus puertas como piezas aparte y en este lado no hay ninguna.
-        // Si van pintadas en la pared no se puede saber: ahí decide el jugador con el botón.
+        // Does this building get the mod's door? By itself, if the author makes doors as separate parts and there is none on this side.
+        // If they are painted on the wall there is no way to know: there the player decides with the button.
         public static bool Wanted(LotUnit lot, Entrance entrance)
         {
             if (portal < 0 || entrance.walkSide < 0)
@@ -490,7 +490,7 @@ namespace TwoEntrances
             Soup.Append(record, catalog, portal, materialGroup(material), at, false);
         }
 
-        // Hasta dónde sobresale la fachada en el hueco del portal, desde el centro de la casilla.
+        // How far the facade sticks out in the doorway's opening, from the center of the cell.
         internal static float Front(List<VPIGVertex> piece, Vector3 street)
         {
             float front = 2f;
@@ -514,7 +514,7 @@ namespace TwoEntrances
             return Mathf.Min(front, 3.6f);
         }
 
-        // Mirando a +Z, con el suelo en 0 y la fachada en Z = 0. Entra un metro en la pared para tapar lo que haya detrás.
+        // Facing +Z, with the ground at 0 and the facade at Z = 0. It goes one meter into the wall to cover whatever is behind.
         internal static List<VPIGVertex> Build()
         {
             List<VPIGVertex> mesh = new List<VPIGVertex>();

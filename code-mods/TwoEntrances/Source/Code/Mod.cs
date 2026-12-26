@@ -4,10 +4,10 @@ using UnityEngine;
 
 namespace TwoEntrances
 {
-    // Dos puntos por edificio: por dónde entran los coches y por dónde los peatones.
-    // - Coches: el juego ya tiene una rampa para el parking subterráneo. Aquí se elige en qué calle y en qué tramo va.
-    // - Peatones: el juego los saca por la misma calle que los coches. Aquí pueden salir por otro lado del edificio.
-    // Se guarda con la ciudad, en la carpeta del mod. Sin el mod, los peatones vuelven a la puerta normal del juego.
+    // Two points per building: where cars go in and where pedestrians go in.
+    // - Cars: the game already has a ramp for underground parking. Here you choose which street and which stretch it goes on.
+    // - Pedestrians: the game sends them out by the same street as the cars. Here they can leave by another side of the building.
+    // Saved with the city, in the mod's folder. Without the mod, pedestrians go back to the game's normal door.
     public class TwoEntrancesMod : SGCodeMod
     {
         public static TwoEntrancesMod Instance;
@@ -68,7 +68,7 @@ namespace TwoEntrances
             }
         }
 
-        // Los cambios del tráfico corren muchas veces por segundo: se anotan los primeros errores y no se llena el registro.
+        // The traffic changes run many times per second: the first errors are logged and the log is not flooded.
         public static void Report(Exception exception)
         {
             if (errors++ < 10)

@@ -7,32 +7,32 @@ using UnityEngine;
 
 namespace CityMonuments
 {
-    // Un monumento puesto en la ciudad. Para el juego es un sitio al que se va a pie, como un banco, con muchos puestos.
+    // A monument placed in the city. For the game it is a place people walk to, like a bench, with many spots.
     public class Monument
     {
         public GameObject go;
         public Catalog.Entry entry;
         public Ground ground;
         public Activities.Place place;
-        public readonly List<Vector3> gates = new List<Vector3>(); // Puntos del borde con una calle con acera al lado
-        public bool[] usable;    // Qué puestos no caen en una calzada ni dentro de otro edificio
+        public readonly List<Vector3> gates = new List<Vector3>(); // Points of the edge with a street with a sidewalk next to them
+        public bool[] usable;    // Which spots do not fall on a roadway or inside another building
         public int linksVersion = -1;
         public int checkedTick;
-        public int node = -1;       // El camino de parque por el que se llega, si no hay calle al lado
+        public int node = -1;       // The park path used to reach it, if there is no street next to it
         public int visitsThisMonth;
         public int visitsLastMonth;
         public int visitsTotal;
 
-        public float size;          // De 0 a 1 según superficie y altura. La Sagrada Família, 1; una estatua, casi 0
-        public float popularity;    // De 0 a 1: visitas al mes respecto a las personas que caben, de media en los últimos meses
-        public float baseQuality = 1f; // La que le da el juego según el parque en el que esté
-        public readonly List<float> history = new List<float>(); // Visitas de cada mes
+        public float size;          // From 0 to 1 by area and height. The Sagrada Familia, 1; a statue, almost 0
+        public float popularity;    // From 0 to 1: visits per month relative to how many people fit, averaged over the last months
+        public float baseQuality = 1f; // The one the game gives it according to the park it is in
+        public readonly List<float> history = new List<float>(); // Visits of each month
 
         public string Name => entry.name;
 
-        public bool Charges => size >= 0.2f; // Mirar una estatua en la calle no cuesta nada
+        public bool Charges => size >= 0.2f; // Looking at a statue in the street is free
 
-        // Lo que mejora el barrio, de 0 a 1: una parte por ser lo que es y el resto por la gente que de verdad va.
+        // How much it improves the neighborhood, from 0 to 1: a part for what it is and the rest for the people who really go.
         public float Appeal => size * (0.3f + 0.7f * popularity);
 
         public int Present
@@ -51,18 +51,18 @@ namespace CityMonuments
 
     public static class Monuments
     {
-        private const int Candidates = 700;     // Puestos que se guardan; luego se usan los que valgan en ese solar
-        private const int CheckEvery = 3600;    // Un minuto de juego: por si se ha construido algo al lado
+        private const int Candidates = 700;     // Spots that are stored; later, the ones that work on that site are used
+        private const int CheckEvery = 3600;    // One game minute: in case something has been built next to it
         private const float SidewalkHeight = 0.15f;
-        private const float MostAppeal = 6f;    // El monumento más grande, lleno: como seis adornos gigantes juntos
-        private const float PropRadius = 4f;    // El que da el juego a cualquier objeto
-        private const float LargestSide = 100f; // Lado del cubo que ocuparía lo mismo que el mayor: 100 m es el 100 %
-        private const float SmallSize = 0.1f;   // Hasta aquí, estatuas y fuentes
+        private const float MostAppeal = 6f;    // The biggest monument, full: like six giant decorations together
+        private const float PropRadius = 4f;    // The one the game gives to any object
+        private const float LargestSide = 100f; // Side of the cube with the same volume as the biggest: 100 m is 100%
+        private const float SmallSize = 0.1f;   // Up to here, statues and fountains
         private const float BesideStatue = 2f;
-        private const float ShortestStay = 15f; // Segundos delante de una estatua
+        private const float ShortestStay = 15f; // Seconds in front of a statue
         private const int MostMonths = 1200;
-        private const int Sidewalks = 14;       // Capa de las aceras en el juego
-        private const float PathReach = 10f;    // Como el juego con los bancos: un camino a esta distancia sirve para llegar
+        private const int Sidewalks = 14;       // Layer of the sidewalks in the game
+        private const float PathReach = 10f;    // Like the game with benches: a path within this distance is good enough to get there
 
         public static readonly List<Monument> All = new List<Monument>();
 
@@ -70,12 +70,12 @@ namespace CityMonuments
 
         private static readonly Collider[] hits = new Collider[16];
 
-        // Los que el jugador ha quitado de la lista: si se arrepiente, recuperan sus visitas.
+        // The ones the player removed from the list: if they change their mind, they get their visits back.
         private static readonly Dictionary<GameObject, Monument> dropped = new Dictionary<GameObject, Monument>();
 
         private static SavedVisits loaded;
 
-        // En qué puesto de LotManager.propAreaData está cada objeto. En el juego es privado.
+        // Which entry of LotManager.propAreaData each object has. It is private in the game.
         private static readonly AccessTools.FieldRef<Dictionary<GameObject, int>> areaIndex =
             AccessTools.StaticFieldRefAccess<Dictionary<GameObject, int>>(AccessTools.Field(typeof(LotManager), "propAreaLookup"));
 
@@ -122,7 +122,7 @@ namespace CityMonuments
             return null;
         }
 
-        // El monumento al que va, o en el que está, este vecino. null si está en otra cosa.
+        // The monument this resident is going to, or is at. null if they are doing something else.
         public static Monument Of(in TrafficAgent ta)
         {
             if (All.Count == 0 || ta.activity != Activity.Bench || ta.activityTarget < 0 || ta.activityTarget >= Activities._.places.Count)
@@ -132,7 +132,7 @@ namespace CityMonuments
             return Of(Activities._.places[ta.activityTarget]);
         }
 
-        // ---- Poner y quitar
+        // ---- Placing and removing
 
         public static void Add(PropData data, GameObject go)
         {
@@ -154,7 +154,7 @@ namespace CityMonuments
             {
                 prop = go,
                 position = go.transform.position,
-                capacity = 0, // Hasta saber qué calles tiene cerca
+                capacity = 0, // Until it is known which streets are close
                 seats = new Vector3[count],
                 turns = new Quaternion[count],
                 sitters = new int[count],
@@ -171,7 +171,7 @@ namespace CityMonuments
             added.size = Mathf.Clamp(Mathf.Pow(Mathf.Max(0f, volume), 1f / 3f) / LargestSide, 0.01f, 1f);
             All.Add(added);
             Activities._.places.Add(place);
-            Activities._.PlazasChanged(); // Que el juego rehaga su lista de sitios
+            Activities._.PlazasChanged(); // So that the game rebuilds its list of places
         }
 
         public static void Remove(GameObject go)
@@ -182,8 +182,8 @@ namespace CityMonuments
                 return;
             }
             All.Remove(monument);
-            // El juego quita solo el primer sitio de cada objeto. Los que además tienen bancos llevan dos: el suyo y este.
-            // Quien esté de visita o de camino vuelve a casa, como cuando se demuele un banco.
+            // The game only removes the first place of each object. The ones that also have benches have two: their own and this one.
+            // Anyone visiting or on the way goes back home, as when a bench is demolished.
             int own = Activities._.places.IndexOf(monument.place);
             if (own >= 0)
             {
@@ -193,7 +193,7 @@ namespace CityMonuments
             }
         }
 
-        // Ha cambiado qué objetos son monumentos: se repasan los que ya están puestos en la ciudad.
+        // Which objects are monuments has changed: the ones already placed in the city are reviewed.
         public static void CatalogChanged()
         {
             foreach (PropEntry prop in DataManager._.allProps)
@@ -232,9 +232,9 @@ namespace CityMonuments
             }
         }
 
-        // ---- Calles y puestos
+        // ---- Streets and spots
 
-        // Quién va a un monumento lo decide Trips. Para el reparto de bancos del juego, los monumentos no cuentan.
+        // Trips decides who goes to a monument. For the game's own assignment of benches, monuments do not count.
         public static void HideFromBenches()
         {
             foreach (Monument monument in All)
@@ -293,7 +293,7 @@ namespace CityMonuments
                         monument.gates.Add(best);
                     }
                 }
-                // Una entrada por una esquina desde la que casi no se ve sitio libre no vale si hay otra mejor.
+                // An entrance at a corner that sees almost no free space is not used if there is a better one.
                 List<int> seen = monument.gates.ConvertAll(gate => Visible(monument, transform.InverseTransformPoint(gate)));
                 int most = 0;
                 seen.ForEach(count => most = Mathf.Max(most, count));
@@ -305,7 +305,7 @@ namespace CityMonuments
                     }
                 }
             }
-            // Caben los que tocan por su tamaño, si hay sitio: cuentan los puestos que se ven desde las entradas, de media.
+            // As many fit as its size allows, if there is room: it counts the spots visible from the entrances, on average.
             int capacity = Mathf.Max(2, Mathf.RoundToInt(CityMonumentsMod.Options.crowd * monument.size));
             if (monument.node >= 0 && monument.node < Activities._.nodes.Count)
             {
@@ -327,8 +327,8 @@ namespace CityMonuments
             monument.place.capacity = capacity;
         }
 
-        // El juego acaba de rehacer su red de caminos. Con una calle al lado se llega siempre desde ella; si no la hay
-        // (un monumento en medio de un parque), por el extremo o cruce de camino más cercano al borde.
+        // The game has just rebuilt its path network. With a street next to it, it is always reached from there; if there is none
+        // (a monument in the middle of a park), from the path end or junction closest to the edge.
         public static void Connect()
         {
             List<Activities.PathNode> nodes = Activities._.nodes;
@@ -376,7 +376,7 @@ namespace CityMonuments
             Vector3 seat = monument.place.seats[spot];
             bool inside = monument.ground.spots[spot].inside;
             float height = inside ? monument.go.transform.position.y + monument.ground.spots[spot].position.y : Raycaster._.GetTerrainHeightAt(seat);
-            // Donde hay una parcela puede haber, o levantarse, un edificio. También en el borde del monumento, que las parcelas pueden pisar.
+            // Where there is a lot there may be a building, or one may go up. Also on the monument's edge, which lots may overlap.
             if (Physics.Raycast(seat + Vector3.up * 200f, Vector3.down, out RaycastHit building, 400f, Raycaster._.buildingsOnly)
                 && building.collider.GetComponentInParent<LotUnit>() != null)
             {
@@ -384,7 +384,7 @@ namespace CityMonuments
             }
             if (!inside)
             {
-                // Bajo las calles el terreno está hundido: sobre la acera manda la altura de la calle.
+                // Under the streets the terrain is sunken: on the sidewalk, the height of the street is what counts.
                 bool paved = Raycaster._.RoadAt(seat, out float pavement);
                 if (paved)
                 {
@@ -401,7 +401,7 @@ namespace CityMonuments
                     }
                     if (other.TryGetComponent(out SplineComputer road) && road.roadData != null)
                     {
-                        // En la acera sí; en la calzada no.
+                        // On the sidewalk, yes; on the roadway, no.
                         float percent = Utils.GetSplinePercentAtPosition(road, seat);
                         Vector3 center = Utils.GetPositionAlongBezierCurve(road, percent);
                         float sidewalk = road.roadData.RoadMesh().sidewalkWidth;
@@ -413,11 +413,11 @@ namespace CityMonuments
                     }
                     else if (other.layer != Sidewalks && !other.TryGetComponent(out Surface _) && !Activities._.IsPathFence(other))
                     {
-                        return false; // Un cruce, otro edificio, una valla u otro objeto
+                        return false; // A junction, another building, a fence or another object
                     }
                     else
                     {
-                        paved = true; // Acera, plaza o camino
+                        paved = true; // Sidewalk, plaza or path
                     }
                 }
                 if (!paved && !OnGrass(monument, monument.ground.spots[spot].position, seat))
@@ -434,8 +434,8 @@ namespace CityMonuments
             return true;
         }
 
-        // En el césped de alrededor no se queda nadie, que ahí puede ir un edificio. Solo dentro de un parque,
-        // o pegado a una estatua o una fuente, que no tienen sitio propio.
+        // Nobody stays on the grass around it, because a building may go there. Only inside a park,
+        // or right next to a statue or a fountain, which have no space of their own.
         private static bool OnGrass(Monument monument, Vector3 local, Vector3 world)
         {
             if (Parks._.At(world) != null)
@@ -448,7 +448,7 @@ namespace CityMonuments
             return monument.size < SmallSize && Mathf.Max(x, z) < BesideStatue;
         }
 
-        // Hacia dónde sale quien termina la visita: el camino del parque o la calle por la que vino.
+        // Where someone goes when the visit ends: the park path or the street they came by.
         public static Vector3 Exit(Monument monument, in TrafficAgent ta)
         {
             int node = monument.place.node;
@@ -461,7 +461,7 @@ namespace CityMonuments
             return gate;
         }
 
-        // Por dónde entra quien viene de esta casa.
+        // Where someone coming from this home goes in.
         public static bool Gate(Monument monument, Vector3 home, out Vector3 gate)
         {
             Refresh(monument);
@@ -479,7 +479,7 @@ namespace CityMonuments
             return monument.gates.Count > 0;
         }
 
-        // Le da un puesto libre al que se llegue en línea recta, al azar para que se repartan. false: no queda ninguno.
+        // Gives them a free spot reachable in a straight line, at random so that people spread out. false: none left.
         public static bool Claim(Monument monument, ref TrafficAgent ta)
         {
             Activities.Place place = monument.place;
@@ -507,9 +507,9 @@ namespace CityMonuments
             return true;
         }
 
-        // ---- Visitas y dinero
+        // ---- Visits and money
 
-        // Lo que se queda mirando: más cuanto más hay que ver. En pasos del juego, 60 por segundo.
+        // How long they stay looking: longer the more there is to see. In game steps, 60 per second.
         public static int StayTicks(Monument monument)
         {
             float longest = Mathf.Lerp(ShortestStay, Mathf.Max(ShortestStay, CityMonumentsMod.Options.stay), monument.size);
@@ -522,8 +522,8 @@ namespace CityMonuments
             monument.visitsTotal++;
         }
 
-        public static readonly List<float> VisitHistory = new List<float>();   // De toda la ciudad, mes a mes
-        public static readonly List<float> PresentHistory = new List<float>(); // Cuántos había a la vez al acabar cada mes
+        public static readonly List<float> VisitHistory = new List<float>();   // For the whole city, month by month
+        public static readonly List<float> PresentHistory = new List<float>(); // How many there were at once at the end of each month
 
         public static void Month()
         {
@@ -548,7 +548,7 @@ namespace CityMonuments
             LastIncome = income;
             if (LastIncome > 0.0)
             {
-                Budget._.Charge(-LastIncome); // Negativo: entra dinero
+                Budget._.Charge(-LastIncome); // Negative: money comes in
             }
         }
 
@@ -581,8 +581,8 @@ namespace CityMonuments
             }
         }
 
-        // El valor que un objeto da al suelo llega a cuatro veces su radio, contado desde el centro. Con los 4 m de cualquier
-        // adorno no saldría de debajo de un edificio, así que aquí el radio va con su tamaño.
+        // The value an object gives to the land reaches four times its radius, measured from the center. With the 4 m of any
+        // decoration it would not get out from under a building, so here the radius goes with its size.
         private static void ShowAppeal(Monument monument)
         {
             if (!areaIndex().TryGetValue(monument.go, out int index))
@@ -593,10 +593,10 @@ namespace CityMonuments
             Rect footprint = monument.ground.footprint;
             area.radius = CityMonumentsMod.Options.appeal ? Mathf.Max(PropRadius, 0.6f * Mathf.Sqrt(footprint.width * footprint.height / Mathf.PI)) : PropRadius;
             LotManager.propAreaData[index] = area;
-            LotManager.SetPropQuality(monument.go, monument.baseQuality); // El parche de SetPropQuality añade lo del monumento
+            LotManager.SetPropQuality(monument.go, monument.baseQuality); // The SetPropQuality patch adds the monument's part
         }
 
-        // ---- Guardado: los monumentos los guarda el juego; aquí, solo sus visitas
+        // ---- Saving: the game saves the monuments; here, only their visits
 
         private class SavedMonument
         {
@@ -614,8 +614,8 @@ namespace CityMonuments
             public readonly List<SavedMonument> monuments = new List<SavedMonument>();
         }
 
-        // Primera línea, los ingresos. "T": la historia de la ciudad. Las demás, un monumento cada una:
-        // x, y, z, visitas de este mes, del pasado, en total, popularidad y visitas mes a mes.
+        // First line, the income. "T": the history of the city. The others, one monument each:
+        // x, y, z, visits this month, last month, in total, popularity and visits month by month.
         public static string SaveVisits()
         {
             StringBuilder text = new StringBuilder();
@@ -651,7 +651,7 @@ namespace CityMonuments
                         last = int.Parse(parts[4], CultureInfo.InvariantCulture),
                         total = int.Parse(parts[5], CultureInfo.InvariantCulture)
                     };
-                    if (parts.Length >= 8) // Las partidas de la 0.3 no lo traen
+                    if (parts.Length >= 8) // Cities saved with 0.3 do not have it
                     {
                         saved.popularity = Number(parts[6]);
                         saved.history = Split(parts[7]);

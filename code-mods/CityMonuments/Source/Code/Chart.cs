@@ -5,11 +5,11 @@ using UnityEngine.UI;
 
 namespace CityMonuments
 {
-    // Una gráfica de líneas mes a mes, con el mismo dibujante que las estadísticas del juego.
+    // A month by month line chart, drawn by the same renderer as the game's statistics.
     public class Chart
     {
-        private const float Left = 88f;   // Para los números del eje
-        private const float Bottom = 44f; // Para los meses
+        private const float Left = 88f;   // For the axis numbers
+        private const float Bottom = 44f; // For the months
         private const int MostPoints = 300;
         private const int Lines = 4;
 
@@ -66,13 +66,13 @@ namespace CityMonuments
                 float[] points = Points(series[i].values);
                 for (int j = 0; j < points.Length; j++)
                 {
-                    points[j] *= 100f / top; // El dibujante va de 0 a 100
+                    points[j] *= 100f / top; // The renderer goes from 0 to 100
                 }
                 graph.AddSeries(i, "", series[i].color, points);
             }
         }
 
-        // Un tope redondo que se divide bien en cuatro: 4, 8, 20, 40, 80, 200...
+        // A round maximum that divides well by four: 4, 8, 20, 40, 80, 200...
         public static float Round(float highest)
         {
             for (float step = 4f; ; step *= 10f)
@@ -87,7 +87,7 @@ namespace CityMonuments
             }
         }
 
-        // Con muchos meses se junta cada grupo en su media: más puntos que píxeles no se ven.
+        // With many months, each group is merged into its average: more points than pixels cannot be seen.
         public static float[] Points(List<float> values)
         {
             if (values.Count <= MostPoints)

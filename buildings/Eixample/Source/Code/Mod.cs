@@ -6,8 +6,8 @@ using UnityEngine;
 
 namespace EixampleCorners
 {
-    // Pone chaflán solo en las esquinas cuyos dos lados libres dan a calle; las demás esquinas quedan rectas.
-    // No guarda nada en la partida: solo cambia qué sub-set se dibuja en los bloques L de los estilos de este mod.
+    // Puts a chamfer only on corners whose two free sides face a street; all other corners stay square.
+    // Saves nothing in the city: it only changes which sub-set is drawn in the L blocks of this mod's styles.
     public class EixampleCornersMod : SGCodeMod
     {
         private static EixampleCornersMod instance;
@@ -35,7 +35,7 @@ namespace EixampleCorners
             Corners.Clear();
         }
 
-        // Un solo aviso por sesión, para no inundar Player.log.
+        // A single warning per session, so Player.log is not flooded.
         internal static void WarnOnce(Exception exception)
         {
             if (warned)
@@ -51,12 +51,12 @@ namespace EixampleCorners
     {
         private const string StylePrefix = "bba16436ea1a4e77aa7744cbaa8feb1e/";
 
-        // Distancia máxima de la fachada a la calle, en metros: una celda.
+        // Maximum distance from the facade to the street, in meters: one cell.
         private const float Reach = 6f;
 
         private const float Step = 0.5f;
 
-        // El rayo solo cubre 12 m por encima y por debajo de la parcela, para no contar viaductos altos ni túneles.
+        // The ray only covers 12 m above and below the lot, so high viaducts and tunnels do not count.
         private const float Vertical = 12f;
 
         private sealed class Entry
@@ -71,7 +71,7 @@ namespace EixampleCorners
 
             public Vector3 moveZ;
 
-            // Celda y giro de las L con chaflán. Lo que no está aquí es recto.
+            // Cell and turn of the chamfered Ls. Whatever is not here is square.
             public readonly HashSet<int> chamfered = new HashSet<int>();
 
             public bool Matches(LotData current)
@@ -81,7 +81,7 @@ namespace EixampleCorners
             }
         }
 
-        // Claves débiles: un edificio derribado no se queda en memoria.
+        // Weak keys: a demolished building does not stay in memory.
         private static ConditionalWeakTable<LotUnit, Entry> cache = new ConditionalWeakTable<LotUnit, Entry>();
 
         internal static void Clear()
@@ -96,7 +96,7 @@ namespace EixampleCorners
                 return false;
             }
             LotData data = lot.data;
-            // blockData es null en la parcela ficticia de la vista previa del creador: ahí no se toca nada.
+            // blockData is null in the dummy lot of the creator's preview: nothing is touched there.
             if (data == null || data.blockData == null || data.set == null || data.set.Length == 0 || lot.isHouse)
             {
                 return false;
@@ -126,7 +126,7 @@ namespace EixampleCorners
                     moveX = lot.data.moveX,
                     moveZ = lot.data.moveZ
                 };
-                // Se guarda antes de calcular: si algo falla, la parcela entera queda recta y no se reintenta por bloque.
+                // Stored before computing: if something fails, the whole lot stays square and is not retried block by block.
                 cache.Remove(lot);
                 cache.Add(lot, entry);
                 try
@@ -142,7 +142,7 @@ namespace EixampleCorners
             return !entry.chamfered.Contains(CornerRule.Key(block.x, block.z, block.rotationY));
         }
 
-        // Decide de una vez todas las esquinas de la parcela, así cada columna da siempre lo mismo.
+        // Decides all the corners of the lot at once, so each column always gives the same result.
         private static void Fill(LotData data, Entry entry)
         {
             Vector3 axisX = Flat(data.moveX);
@@ -176,7 +176,7 @@ namespace EixampleCorners
             return vector.normalized;
         }
 
-        // Calle o acera a Reach metros o menos de la fachada, con las mismas capas que LotParking.MeetsRoad.
+        // Street or sidewalk within Reach meters of the facade, with the same layers as LotParking.MeetsRoad.
         private static bool Street(Vector3 cell, Vector3 outward, float half)
         {
             int layers = Raycaster._.roadsSidewalks;
